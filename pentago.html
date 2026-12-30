@@ -1,0 +1,2824 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light only" />
+  <title>Pentago — Turnuva ve Yapay Zeka Strateji Oyunu</title>
+  <style>
+:root {
+  color-scheme: light only;
+  forced-color-adjust: none;
+  --bg: #f3f0e8;
+  --surface: #ffffff;
+  --surface-soft: #eae5da;
+  --text: #1b1d21;
+  --text-muted: #5c6068;
+  --border: #dcd6c8;
+
+  --ink: #202328;
+  --board-frame: #6b1520;
+  --block-bg: #a3212e;
+  --block-border: #c23645;
+  --slot-bg: #841723;
+  --slot-shadow: rgba(55, 6, 12, 0.45);
+
+  --accent: #c58932;
+  --accent-dark: #a66f20;
+  --accent-soft: rgba(197, 137, 50, 0.16);
+  --accent-glow: rgba(197, 137, 50, 0.45);
+  --win-ring: #e0a344;
+  --danger: #b83b3b;
+
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 2px 8px rgba(27, 29, 33, 0.06);
+  --shadow-lg: 0 18px 40px rgba(20, 22, 26, 0.18);
+  --transition-fast: 160ms ease;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: radial-gradient(circle at top, #f8f6f1 0%, var(--bg) 70%);
+  color: var(--text);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 14px;
+  line-height: 1.45;
+}
+
+.app {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text);
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover {
+  background: #30353d;
+}
+
+.btn-ghost {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btn-ghost:hover {
+  background: var(--surface-soft);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: #ffffff;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-accent:hover {
+  background: var(--accent-dark);
+}
+
+/* Toolbar & AI Options */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.segmented {
+  display: inline-flex;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  gap: 3px;
+}
+
+.segmented-sm {
+  padding: 2px;
+}
+
+.seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.81rem;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.segmented-sm .seg-btn {
+  font-size: 0.78rem;
+  padding: 4px 10px;
+}
+
+.seg-btn.is-selected {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.btn-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--surface);
+  color: var(--text-muted);
+  border-color: var(--border);
+  font-size: 0.81rem;
+  padding: 7px 11px;
+}
+
+.btn-toggle:hover {
+  background: var(--surface-soft);
+}
+
+.btn-toggle[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--accent);
+  background: #fff9ee;
+}
+
+.clock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b7b1a4;
+  transition: background-color var(--transition-fast);
+}
+
+.btn-toggle[aria-pressed="true"] .clock-dot {
+  background: var(--accent);
+}
+
+.ai-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ai-bar[hidden] {
+  display: none;
+}
+
+.ai-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Rules Panel */
+.rules-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-sm);
+  font-size: 0.88rem;
+}
+
+.rules-panel h2 {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.rules-panel ol {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.rules-panel strong {
+  color: var(--text);
+}
+
+/* Tournament Set Bar */
+.tournament-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tournament-bar[hidden] {
+  display: none;
+}
+
+.set-badge-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.set-indicator {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.starter-indicator {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+
+.set-history {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.set-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text-muted);
+  border: 1px solid transparent;
+}
+
+.set-pill.is-current {
+  background: var(--accent-soft);
+  color: #8c5a10;
+  border-color: rgba(197, 137, 50, 0.35);
+}
+
+.set-pill.is-done {
+  background: #eff1f4;
+  color: var(--text);
+}
+
+.set-pill.is-skipped {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+/* Scoreboard & Status */
+.scoreboard {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  background: var(--surface-soft);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.player-card.is-active {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.player-card.is-winner {
+  border-color: var(--win-ring);
+  background: #fff9ee;
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.player-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.player-meta-right {
+  text-align: right;
+}
+
+.player-name {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.score-row-right {
+  justify-content: flex-end;
+}
+
+.player-score {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.player-clock {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.player-card.is-active .player-clock {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+
+.player-clock.is-low {
+  color: #ffffff;
+  background: var(--danger);
+}
+
+.marble-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.marble-black {
+  background: radial-gradient(circle at 32% 30%, #555961 0%, #1c1e22 55%, #090a0c 100%);
+  box-shadow: inset 0 -2px 4px rgba(255, 255, 255, 0.12), 0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.marble-white {
+  background-color: #ffffff;
+  background-image: radial-gradient(circle at 32% 28%, #ffffff 0%, #f5f5f5 68%, #dcdcdc 100%);
+  border: 1.5px solid rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.12), 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.status-center {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.phase-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--text);
+}
+
+.phase-badge.is-rotate {
+  background: var(--accent-soft);
+  color: #8c5a10;
+}
+
+.phase-badge.is-thinking {
+  background: #2b2f36;
+  color: #f4d39c;
+  animation: pulse-soft 1.1s ease-in-out infinite;
+}
+
+.phase-badge.is-gameover {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
+.status-text {
+  margin: 0;
+  font-size: 0.89rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.status-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.move-counter {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Board Stage */
+.board-stage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  padding: 16px;
+  background: var(--board-frame);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  width: min(100%, 470px);
+}
+
+.quadrant-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.js-warning {
+  grid-column: 1 / -1;
+  padding: 24px 16px;
+  text-align: center;
+  color: #fce8eb;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+/* Bottom quadrants put rotation bar below the grid */
+.quadrant-wrapper[data-quadrant="2"],
+.quadrant-wrapper[data-quadrant="3"] {
+  flex-direction: column-reverse;
+}
+
+.quadrant-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.quadrant-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #ebc2c6;
+  letter-spacing: 0.03em;
+  user-select: none;
+}
+
+.rotate-group {
+  display: flex;
+  gap: 6px;
+}
+
+.rotate-btn {
+  appearance: none;
+  width: 34px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid #962b36;
+  background: #721822;
+  color: #eed0d3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.rotate-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rotate-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.board[data-phase="rotate"]:not([data-locked="true"]) .rotate-btn:not(:disabled) {
+  background: #7f1b26;
+  border-color: #f0b85c;
+  color: #ffe3ae;
+  box-shadow: 0 0 0 1px rgba(240, 184, 92, 0.3);
+}
+
+.board[data-phase="rotate"]:not([data-locked="true"]) .rotate-btn:not(:disabled):hover {
+  background: #f0b85c;
+  border-color: #f0b85c;
+  color: #2b0a0e;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(240, 184, 92, 0.45);
+}
+
+.board[data-phase="rotate"]:not([data-locked="true"]) .rotate-btn:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.quadrant {
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px;
+  background: var(--block-bg);
+  border: 1.5px solid var(--block-border);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 3px 10px rgba(0, 0, 0, 0.25);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color var(--transition-fast), box-shadow var(--transition-fast);
+  will-change: transform;
+}
+
+.quadrant.is-highlighted {
+  border-color: var(--accent);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 2px var(--accent-glow);
+}
+
+.quadrant.no-transition {
+  transition: none !important;
+}
+
+.cell {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background-color: var(--slot-bg);
+  background-image: radial-gradient(circle at 50% 65%, #a82533 0%, #7d1520 84%);
+  box-shadow: inset 0 3px 5px var(--slot-shadow), inset 0 -1px 1px rgba(255, 210, 215, 0.24);
+  display: block;
+  cursor: default;
+  position: relative;
+  opacity: 1;
+  forced-color-adjust: none;
+  transition: box-shadow var(--transition-fast), transform var(--transition-fast);
+}
+
+.cell:disabled {
+  opacity: 1;
+}
+
+.board[data-phase="place"]:not([data-locked="true"]) .cell.is-empty {
+  cursor: pointer;
+}
+
+.board[data-phase="place"]:not([data-locked="true"]) .cell.is-empty:hover {
+  box-shadow: inset 0 3px 6px var(--slot-shadow), 0 0 0 2px rgba(246, 206, 128, 0.85);
+}
+
+.board[data-phase="place"]:not([data-locked="true"]) .cell.is-empty::after {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--transition-fast), transform var(--transition-fast);
+  transform: scale(0.85);
+  pointer-events: none;
+}
+
+.board[data-phase="place"][data-turn="black"]:not([data-locked="true"]) .cell.is-empty:hover::after {
+  opacity: 0.4;
+  transform: scale(1);
+  background: radial-gradient(circle at 32% 30%, #555961 0%, #1c1e22 65%);
+}
+
+.board[data-phase="place"][data-turn="white"]:not([data-locked="true"]) .cell.is-empty:hover::after {
+  opacity: 0.45;
+  transform: scale(1);
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #e4e0d6 75%);
+}
+
+.marble {
+  display: block;
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  pointer-events: none;
+  forced-color-adjust: none;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow var(--transition-fast);
+}
+
+.marble.black {
+  background-color: #14161a;
+  background-image: radial-gradient(circle at 32% 28%, #5b6069 0%, #1d2025 52%, #07080a 100%);
+  box-shadow:
+    inset 0 -3px 5px rgba(255, 255, 255, 0.1),
+    0 3px 7px rgba(0, 0, 0, 0.65);
+}
+
+.marble.white {
+  background-color: #ffffff;
+  background-image: radial-gradient(circle at 32% 26%, #ffffff 0%, #f6f6f6 65%, #d6d6d6 100%);
+  border: 1.5px solid rgba(0, 0, 0, 0.16);
+  box-shadow:
+    inset 0 -3px 5px rgba(0, 0, 0, 0.12),
+    0 3px 8px rgba(0, 0, 0, 0.48);
+}
+
+.marble.is-placed-anim {
+  animation: pop-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cell.is-last-placed {
+  box-shadow: inset 0 3px 6px var(--slot-shadow), 0 0 0 2px rgba(255, 232, 185, 0.5);
+}
+
+.cell.is-winning .marble {
+  box-shadow:
+    0 0 0 3px var(--win-ring),
+    0 0 16px var(--accent-glow);
+  transform: scale(1.06);
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.55);
+    opacity: 0.4;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.footer {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Responsive adjustments */
+@media (max-width: 520px) {
+  body {
+    padding: 10px 10px 20px;
+    align-items: flex-start;
+  }
+
+  .header {
+    gap: 8px;
+  }
+
+  .brand h1 {
+    font-size: 1.35rem;
+  }
+
+  .subtitle {
+    font-size: 0.75rem;
+  }
+
+  .btn {
+    padding: 7px 11px;
+    font-size: 0.82rem;
+  }
+
+  .toolbar,
+  .ai-bar {
+    gap: 6px;
+  }
+
+  .ai-bar {
+    padding: 8px 10px;
+  }
+
+  .scoreboard {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "status status"
+      "black white";
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .player-card {
+    min-width: 0;
+    padding: 7px 9px;
+    gap: 8px;
+  }
+
+  .player-name {
+    font-size: 0.7rem;
+  }
+
+  .status-center {
+    grid-area: status;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #player-black-card {
+    grid-area: black;
+  }
+
+  #player-white-card {
+    grid-area: white;
+    justify-content: flex-end;
+  }
+
+  .board {
+    width: 100%;
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .quadrant {
+    gap: 5px;
+    padding: 7px;
+  }
+
+  .quadrant-label {
+    font-size: 0.68rem;
+  }
+
+  .rotate-btn {
+    width: 34px;
+    height: 29px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <h1>PENTAGO</h1>
+        <p class="subtitle">TAZOF Turnuva Kurallarına Uygun</p>
+      </div>
+      <div class="header-actions">
+        <button id="rules-btn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="rules-panel">
+          Kurallar
+        </button>
+        <button id="reset-btn" class="btn btn-primary" type="button">
+          Yeni Tur
+        </button>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="Oyun Ayarları">
+      <div class="toolbar-group">
+        <div class="segmented" role="group" aria-label="Rakip Türü">
+          <button id="opponent-ai-btn" class="seg-btn is-selected" type="button">
+            Yapay Zeka
+          </button>
+          <button id="opponent-human-btn" class="seg-btn" type="button">
+            2 Kişilik
+          </button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Oyun Modu">
+          <button id="mode-tournament-btn" class="seg-btn is-selected" type="button">
+            Turnuva (3 Set)
+          </button>
+          <button id="mode-single-btn" class="seg-btn" type="button">
+            Serbest
+          </button>
+        </div>
+      </div>
+
+      <button id="clock-toggle-btn" class="btn btn-toggle" type="button" aria-pressed="false">
+        <span class="clock-dot" aria-hidden="true"></span>
+        <span id="clock-toggle-label">15 Dk Saat: Kapalı</span>
+      </button>
+    </section>
+
+    <section id="ai-options-bar" class="ai-bar" aria-label="Yapay Zeka Ayarları">
+      <div class="ai-option">
+        <span class="ai-label">Zorluk:</span>
+        <div class="segmented segmented-sm" role="group" aria-label="Yapay Zeka Zorluğu">
+          <button class="seg-btn ai-diff-btn" data-diff="medium" type="button">Orta</button>
+          <button class="seg-btn ai-diff-btn" data-diff="hard" type="button">Zor</button>
+          <button class="seg-btn ai-diff-btn is-selected" data-diff="master" type="button">Usta</button>
+        </div>
+      </div>
+
+      <div class="ai-option">
+        <span class="ai-label">Senin Rengin:</span>
+        <div class="segmented segmented-sm" role="group" aria-label="Oyuncu Rengi">
+          <button class="seg-btn ai-color-btn is-selected" data-color="black" type="button">Siyah</button>
+          <button class="seg-btn ai-color-btn" data-color="white" type="button">Beyaz</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules-panel" class="rules-panel" hidden>
+      <h2>Turnuva Kuralları ve Son Değişiklikler</h2>
+      <ol>
+        <li><strong>Set Düzeni (3 Set):</strong> 1 tur, 3 set üzerinden oynanır. 1. sete <strong>Siyah</strong>, 2. sete <strong>Beyaz</strong>, 3. sete tekrar <strong>Siyah</strong> başlar. Setler arasında taş renkleri değiştirilmez.</li>
+        <li><strong>Hamle Kuralı (Güncel):</strong> Oyuncu boş bir yuvaya taşını koyduktan sonra, <strong>üzerinde taş olup olmamasına bakılmaksızın (tamamen boş bile olsa)</strong> 4 bloktan istediği birini saat yönünde veya ters yönde <strong>90°</strong> döndürmek zorundadır.</li>
+        <li><strong>Taş Koyma Anında Kazanma:</strong> Taş konulduğu anda yatay, dikey veya çapraz <strong>5 ya da 6'lı</strong> dizilim oluşursa blok döndürülmez; oyun derhal sona erer.</li>
+        <li><strong>Döndürme Sonrası Kazanma / Beraberlik:</strong> Döndürme sonrası sadece bir taraf 5 veya 6 taş sıralarsa o taraf seti kazanır (sadece rakibin 5'lisi oluşursa rakip kazanır). İki taraf da aynı anda 5 veya 6 taş sıralarsa — <strong>birinde 6'lı dizilim olsa bile</strong> — set berabere biter. Tahta tamamen dolduğunda kimse 5'li yapamazsa set berabere biter.</li>
+        <li><strong>Tur Puanlaması:</strong> Set kazanana <strong>1</strong>, kaybedene <strong>0</strong>, beraberlikte her iki tarafa <strong>0,5</strong> puan verilir. Herhangi bir oyuncu <strong>2 puana</strong> ulaşırsa 3. set oynanmaz. 3 set sonunda eşitlik olursa uzatma seti oynanmaz; tur berabere (0,5 – 0,5) biter.</li>
+        <li><strong>Saat (Opsiyonel):</strong> Turnuva saati açıldığında her oyuncuya her set için <strong>15 dakika</strong> süre verilir; süresi biten oyuncu seti kaybeder.</li>
+      </ol>
+    </section>
+
+    <section id="tournament-bar" class="tournament-bar" aria-label="Set Durumu">
+      <div class="set-badge-wrap">
+        <span id="set-indicator" class="set-indicator">1. Set / 3</span>
+        <span id="starter-indicator" class="starter-indicator">Başlayan: Siyah</span>
+      </div>
+      <div id="set-history" class="set-history" aria-label="Set Sonuçları">
+        <span class="set-pill is-current" data-set="1">1. Set: Sürüyor</span>
+        <span class="set-pill" data-set="2">2. Set: —</span>
+        <span class="set-pill" data-set="3">3. Set: —</span>
+      </div>
+    </section>
+
+    <section class="scoreboard" aria-label="Skor ve Sıra Durumu">
+      <div id="player-black-card" class="player-card is-active" data-player="black">
+        <span class="marble-icon marble-black" aria-hidden="true"></span>
+        <div class="player-meta">
+          <span id="name-black" class="player-name">Siyah</span>
+          <div class="score-row">
+            <span id="score-black" class="player-score">0</span>
+            <span id="clock-black" class="player-clock" hidden>15:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-center" aria-live="polite">
+        <div id="phase-badge" class="phase-badge">1. Adım: Taş Koy</div>
+        <p id="status-text" class="status-text">Siyah oyuncu boş bir yuvaya taş koysun.</p>
+        <div class="status-meta">
+          <span id="move-counter" class="move-counter">Hamle: 0</span>
+          <button id="next-set-btn" class="btn btn-accent" type="button" hidden>
+            Sonraki Sete Geç
+          </button>
+        </div>
+      </div>
+
+      <div id="player-white-card" class="player-card" data-player="white">
+        <div class="player-meta player-meta-right">
+          <span id="name-white" class="player-name">Beyaz</span>
+          <div class="score-row score-row-right">
+            <span id="clock-white" class="player-clock" hidden>15:00</span>
+            <span id="score-white" class="player-score">0</span>
+          </div>
+        </div>
+        <span class="marble-icon marble-white" aria-hidden="true"></span>
+      </div>
+    </section>
+
+    <section class="board-stage" aria-label="Pentago Oyun Tahtası">
+      <div id="board" class="board" data-phase="place">
+        <div class="js-warning">
+          Oyun yükleniyor… Eğer tahta görünmüyorsa dosyayı WhatsApp/önizleme yerine <strong>Chrome</strong> veya <strong>Safari</strong> ile açın.
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="footer-hint">İpucu: Önce taşınızı yerleştirin, ardından boş bile olsa bir bloğu 90° döndürün.</span>
+    </footer>
+  </main>
+
+  <script>
+(() => {
+  "use strict";
+
+  const BOARD_SIZE = 6;
+  const BLOCK_SIZE = 3;
+  const WIN_LENGTH = 5;
+  const ROTATION_DURATION_MS = 320;
+  const SET_CLOCK_MS = 15 * 60 * 1000;
+  const MAX_SETS = 3;
+  const SET_STARTERS = ["black", "white", "black"];
+
+  const QUADRANT_META = [
+    { id: 0, rowOffset: 0, colOffset: 0, label: "Sol Üst" },
+    { id: 1, rowOffset: 0, colOffset: 3, label: "Sağ Üst" },
+    { id: 2, rowOffset: 3, colOffset: 0, label: "Sol Alt" },
+    { id: 3, rowOffset: 3, colOffset: 3, label: "Sağ Alt" },
+  ];
+
+  const PLAYER_LABEL = {
+    black: "Siyah",
+    white: "Beyaz",
+  };
+
+  const DIFFICULTY_LABEL = {
+    medium: "Orta",
+    hard: "Zor",
+    master: "Usta",
+  };
+
+  const DIFFICULTY_CONFIG = {
+    medium: { maxDepth: 2, timeBudgetMs: 250, jitter: 22 },
+    hard: { maxDepth: 3, timeBudgetMs: 800, jitter: 4 },
+    master: { maxDepth: 6, timeBudgetMs: 1850, jitter: 0 },
+  };
+
+  /* =========================================================================
+   * Self-contained Bitboard Pentago Search Engine (used in Blob Worker & fallback)
+   * ========================================================================= */
+  function createPentagoEngine() {
+    const WIN_SCORE = 1000000;
+    const MASK_18 = 0x3ffff;
+    const CLEAR_Q0 = MASK_18 ^ 0x71c7; // bits 0,1,2, 6,7,8, 12,13,14
+    const CLEAR_Q1 = MASK_18 ^ (0x71c7 << 3);
+
+    // Precompute 9-bit quadrant rotation masks (for Q0 in 18-bit half-board)
+    const Q0_ROT_CW = new Int32Array(512);
+    const Q0_ROT_CCW = new Int32Array(512);
+    const POPCOUNT9 = new Uint8Array(512);
+
+    for (let code = 0; code < 512; code++) {
+      let cw = 0;
+      let ccw = 0;
+      let cnt = 0;
+      for (let lr = 0; lr < 3; lr++) {
+        for (let lc = 0; lc < 3; lc++) {
+          if ((code & (1 << (lr * 3 + lc))) !== 0) {
+            cnt++;
+            cw |= 1 << (lc * 6 + (2 - lr));
+            ccw |= 1 << ((2 - lc) * 6 + lr);
+          }
+        }
+      }
+      Q0_ROT_CW[code] = cw;
+      Q0_ROT_CCW[code] = ccw;
+      POPCOUNT9[code] = cnt;
+    }
+
+    function popcount18(x) {
+      return POPCOUNT9[x & 511] + POPCOUNT9[(x >> 9) & 511];
+    }
+
+    // Build all 32 5-in-a-row line masks as (topMask, botMask)
+    const LINE_TOP = new Int32Array(32);
+    const LINE_BOT = new Int32Array(32);
+    const CELL_POS_WEIGHT = new Int16Array(36);
+    const QUAD_CENTERS = new Set([1 * 6 + 1, 1 * 6 + 4, 4 * 6 + 1, 4 * 6 + 4]);
+
+    let lineIdx = 0;
+    const dirs = [
+      [0, 1],
+      [1, 0],
+      [1, 1],
+      [1, -1],
+    ];
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        for (let d = 0; d < 4; d++) {
+          const dr = dirs[d][0];
+          const dc = dirs[d][1];
+          const er = r + 4 * dr;
+          const ec = c + 4 * dc;
+          if (er < 0 || er >= 6 || ec < 0 || ec >= 6) continue;
+          let t = 0;
+          let b = 0;
+          for (let k = 0; k < 5; k++) {
+            const rr = r + k * dr;
+            const cc = c + k * dc;
+            CELL_POS_WEIGHT[rr * 6 + cc] += 4;
+            if (rr < 3) t |= 1 << (rr * 6 + cc);
+            else b |= 1 << ((rr - 3) * 6 + cc);
+          }
+          LINE_TOP[lineIdx] = t;
+          LINE_BOT[lineIdx] = b;
+          lineIdx++;
+        }
+      }
+    }
+
+    // Positional weight: quadrant centers dominate Pentago because rotations preserve them
+    for (let i = 0; i < 36; i++) {
+      if (QUAD_CENTERS.has(i)) CELL_POS_WEIGHT[i] += 38;
+    }
+
+    // Precompute cell metadata (half, bit, quadrant, local idx)
+    const CELL_IS_BOT = new Uint8Array(36);
+    const CELL_BIT = new Int32Array(36);
+    const CELL_QUAD = new Uint8Array(36);
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        const idx = r * 6 + c;
+        CELL_IS_BOT[idx] = r >= 3 ? 1 : 0;
+        CELL_BIT[idx] = 1 << ((r >= 3 ? r - 3 : r) * 6 + c);
+        CELL_QUAD[idx] = (r >= 3 ? 2 : 0) + (c >= 3 ? 1 : 0);
+      }
+    }
+
+    // Deterministic PRNG for Zobrist keys
+    let rngState = 0x9e3779b9;
+    function nextRand32() {
+      rngState ^= rngState << 13;
+      rngState ^= rngState >>> 17;
+      rngState ^= rngState << 5;
+      return rngState | 0;
+    }
+
+    const Z_CELL1 = [new Int32Array(36), new Int32Array(36)];
+    const Z_CELL2 = [new Int32Array(36), new Int32Array(36)];
+    for (let p = 0; p < 2; p++) {
+      for (let i = 0; i < 36; i++) {
+        Z_CELL1[p][i] = nextRand32();
+        Z_CELL2[p][i] = nextRand32();
+      }
+    }
+    const Z_SIDE1 = nextRand32();
+    const Z_SIDE2 = nextRand32();
+
+    // Zobrist per-quadrant lookup: Z_QUAD[quad][color][512]
+    const Z_QUAD1 = Array.from({ length: 4 }, () => [new Int32Array(512), new Int32Array(512)]);
+    const Z_QUAD2 = Array.from({ length: 4 }, () => [new Int32Array(512), new Int32Array(512)]);
+    for (let q = 0; q < 4; q++) {
+      const rOff = q >= 2 ? 3 : 0;
+      const cOff = (q & 1) !== 0 ? 3 : 0;
+      for (let p = 0; p < 2; p++) {
+        for (let code = 0; code < 512; code++) {
+          let k1 = 0;
+          let k2 = 0;
+          for (let lr = 0; lr < 3; lr++) {
+            for (let lc = 0; lc < 3; lc++) {
+              if ((code & (1 << (lr * 3 + lc))) !== 0) {
+                const idx = (rOff + lr) * 6 + (cOff + lc);
+                k1 ^= Z_CELL1[p][idx];
+                k2 ^= Z_CELL2[p][idx];
+              }
+            }
+          }
+          Z_QUAD1[q][p][code] = k1;
+          Z_QUAD2[q][p][code] = k2;
+        }
+      }
+    }
+
+    function extractQuadCode(half, isRight) {
+      if (!isRight) {
+        return (half & 7) | ((half >> 3) & 56) | ((half >> 6) & 448);
+      }
+      return ((half >> 3) & 7) | ((half >> 6) & 56) | ((half >> 9) & 448);
+    }
+
+    function rotateHalf(half, isRight, dir, code) {
+      const rotMask = dir === 0 ? Q0_ROT_CW[code] : Q0_ROT_CCW[code];
+      if (!isRight) {
+        return (half & CLEAR_Q0) | rotMask;
+      }
+      return (half & CLEAR_Q1) | (rotMask << 3);
+    }
+
+    function hasWin(top, bot) {
+      for (let i = 0; i < 32; i++) {
+        const mt = LINE_TOP[i];
+        const mb = LINE_BOT[i];
+        if ((top & mt) === mt && (bot & mb) === mb) return true;
+      }
+      return false;
+    }
+
+    function hasFour(myTop, myBot, oppTop, oppBot) {
+      for (let i = 0; i < 32; i++) {
+        const mt = LINE_TOP[i];
+        const mb = LINE_BOT[i];
+        if ((oppTop & mt) !== 0 || (oppBot & mb) !== 0) continue;
+        const cnt = popcount18(myTop & mt) + popcount18(myBot & mb);
+        if (cnt === 4) return true;
+      }
+      return false;
+    }
+
+    function evaluate(myTop, myBot, oppTop, oppBot) {
+      let score = 0;
+      let myFours = 0;
+      let oppFours = 0;
+      let myThrees = 0;
+      let oppThrees = 0;
+      let oppFourMaskTop = 0;
+      let oppFourMaskBot = 0;
+
+      for (let i = 0; i < 32; i++) {
+        const mt = LINE_TOP[i];
+        const mb = LINE_BOT[i];
+        const myO = (myTop & mt) !== 0 || (myBot & mb) !== 0;
+        const opO = (oppTop & mt) !== 0 || (oppBot & mb) !== 0;
+        if (myO && opO) continue;
+
+        if (myO) {
+          const cnt = popcount18(myTop & mt) + popcount18(myBot & mb);
+          if (cnt === 4) {
+            myFours++;
+            score += 950;
+          } else if (cnt === 3) {
+            myThrees++;
+            score += 135;
+          } else if (cnt === 2) {
+            score += 24;
+          } else {
+            score += 4;
+          }
+        } else if (opO) {
+          const cnt = popcount18(oppTop & mt) + popcount18(oppBot & mb);
+          if (cnt === 4) {
+            oppFours++;
+            oppFourMaskTop |= mt & ~oppTop;
+            oppFourMaskBot |= mb & ~oppBot;
+            score -= 2200;
+          } else if (cnt === 3) {
+            oppThrees++;
+            score -= 175;
+          } else if (cnt === 2) {
+            score -= 26;
+          } else {
+            score -= 4;
+          }
+        }
+      }
+
+      // Fork / multi-threat bonuses
+      if (myFours >= 2) score += 1800;
+      if (myThrees >= 2) score += 160;
+      if (oppFours >= 2) score -= 5000;
+      else if (oppFours === 1 && popcount18(oppFourMaskTop) + popcount18(oppFourMaskBot) >= 2) {
+        score -= 4500;
+      }
+      if (oppThrees >= 2) score -= 220;
+
+      // Positional score (quadrant centers + line intersections)
+      for (let idx = 0; idx < 36; idx++) {
+        const bit = CELL_BIT[idx];
+        if (CELL_IS_BOT[idx]) {
+          if ((myBot & bit) !== 0) score += CELL_POS_WEIGHT[idx];
+          else if ((oppBot & bit) !== 0) score -= CELL_POS_WEIGHT[idx];
+        } else {
+          if ((myTop & bit) !== 0) score += CELL_POS_WEIGHT[idx];
+          else if ((oppTop & bit) !== 0) score -= CELL_POS_WEIGHT[idx];
+        }
+      }
+
+      return score;
+    }
+
+    // Transposition Table (2^19 = 524,288 slots)
+    const TT_SIZE = 1 << 19;
+    const TT_MASK = TT_SIZE - 1;
+    const TT_KEY1 = new Int32Array(TT_SIZE);
+    const TT_KEY2 = new Int32Array(TT_SIZE);
+    const TT_DEPTH = new Int8Array(TT_SIZE);
+    const TT_FLAG = new Uint8Array(TT_SIZE); // 0=empty, 1=EXACT, 2=LOWER, 3=UPPER
+    const TT_SCORE = new Int32Array(TT_SIZE);
+    const TT_MOVE = new Int32Array(TT_SIZE);
+
+    const TT_EXACT = 1;
+    const TT_LOWER = 2;
+    const TT_UPPER = 3;
+
+    // Pre-allocated move buffers per ply (max 36 * 8 = 288 moves per ply)
+    const MAX_PLY = 16;
+    const MOVE_BUF = Array.from({ length: MAX_PLY }, () => new Int32Array(290));
+    const SCORE_BUF = Array.from({ length: MAX_PLY }, () => new Int32Array(290));
+    const KILLER1 = new Int32Array(MAX_PLY);
+    const KILLER2 = new Int32Array(MAX_PLY);
+    const HISTORY = new Int32Array(36 * 9); // cell * 9 (rot 0..7, 8=none)
+
+    function encodeMove(cellIdx, quad, dir) {
+      if (quad < 0) return (cellIdx << 4) | 8; // immediate placement win
+      return (cellIdx << 4) | ((quad << 1) | dir);
+    }
+
+    let deadline = 0;
+    let searchAborted = false;
+    let nodesVisited = 0;
+
+    function computeHashFromBoard(bTop, bBot, wTop, wBot, side) {
+      let h1 = side === 1 ? Z_SIDE1 : 0;
+      let h2 = side === 1 ? Z_SIDE2 : 0;
+      for (let idx = 0; idx < 36; idx++) {
+        const bit = CELL_BIT[idx];
+        if (CELL_IS_BOT[idx]) {
+          if ((bBot & bit) !== 0) {
+            h1 ^= Z_CELL1[0][idx];
+            h2 ^= Z_CELL2[0][idx];
+          } else if ((wBot & bit) !== 0) {
+            h1 ^= Z_CELL1[1][idx];
+            h2 ^= Z_CELL2[1][idx];
+          }
+        } else {
+          if ((bTop & bit) !== 0) {
+            h1 ^= Z_CELL1[0][idx];
+            h2 ^= Z_CELL2[0][idx];
+          } else if ((wTop & bit) !== 0) {
+            h1 ^= Z_CELL1[1][idx];
+            h2 ^= Z_CELL2[1][idx];
+          }
+        }
+      }
+      return [h1 | 0, h2 | 0];
+    }
+
+    function negamax(bTop, bBot, wTop, wBot, side, depth, ply, alpha, beta, h1, h2, emptyCount) {
+      nodesVisited++;
+      if ((nodesVisited & 2047) === 0 && Date.now() >= deadline) {
+        searchAborted = true;
+        return 0;
+      }
+
+      const myTop = side === 0 ? bTop : wTop;
+      const myBot = side === 0 ? bBot : wBot;
+      const oppTop = side === 0 ? wTop : bTop;
+      const oppBot = side === 0 ? wBot : bBot;
+
+      // Exact tactical win check: if side to move already has an unblocked 4-in-a-row,
+      // side places the 5th stone immediately (no rotation) and wins!
+      if (ply > 0 && hasFour(myTop, myBot, oppTop, oppBot)) {
+        return WIN_SCORE - (ply + 1);
+      }
+
+      if (depth <= 0 || emptyCount === 0) {
+        return evaluate(myTop, myBot, oppTop, oppBot);
+      }
+
+      const origAlpha = alpha;
+      const ttIdx = (h1 ^ (h2 >>> 13)) & TT_MASK;
+      let ttMove = -1;
+      if (TT_FLAG[ttIdx] !== 0 && TT_KEY1[ttIdx] === h1 && TT_KEY2[ttIdx] === h2) {
+        ttMove = TT_MOVE[ttIdx];
+        if (TT_DEPTH[ttIdx] >= depth) {
+          let ttVal = TT_SCORE[ttIdx];
+          if (ttVal > WIN_SCORE - 500) ttVal -= ply;
+          else if (ttVal < -WIN_SCORE + 500) ttVal += ply;
+
+          const flag = TT_FLAG[ttIdx];
+          if (flag === TT_EXACT) return ttVal;
+          if (flag === TT_LOWER && ttVal > alpha) alpha = ttVal;
+          else if (flag === TT_UPPER && ttVal < beta) beta = ttVal;
+          if (alpha >= beta) return ttVal;
+        }
+      }
+
+      const occTop = bTop | wTop;
+      const occBot = bBot | wBot;
+      const moves = MOVE_BUF[ply];
+      const mScores = SCORE_BUF[ply];
+      let moveCount = 0;
+
+      const k1 = KILLER1[ply];
+      const k2 = KILLER2[ply];
+
+      // Pre-extract parent quadrant codes for the 4 quadrants (used when stone is placed in another quadrant)
+      const pCodeB = [
+        extractQuadCode(bTop, false),
+        extractQuadCode(bTop, true),
+        extractQuadCode(bBot, false),
+        extractQuadCode(bBot, true),
+      ];
+      const pCodeW = [
+        extractQuadCode(wTop, false),
+        extractQuadCode(wTop, true),
+        extractQuadCode(wBot, false),
+        extractQuadCode(wBot, true),
+      ];
+
+      // Generate legal & deduplicated moves
+      for (let idx = 0; idx < 36; idx++) {
+        const bit = CELL_BIT[idx];
+        const isBot = CELL_IS_BOT[idx];
+        if (((isBot ? occBot : occTop) & bit) !== 0) continue;
+
+        const nMyTop = isBot ? myTop : myTop | bit;
+        const nMyBot = isBot ? myBot | bit : myBot;
+
+        // Placement-only immediate win (Madde 6: tabla çevrilmez!)
+        if (hasWin(nMyTop, nMyBot)) {
+          const winVal = WIN_SCORE - (ply + 1);
+          const winMove = encodeMove(idx, -1, 0);
+          TT_KEY1[ttIdx] = h1;
+          TT_KEY2[ttIdx] = h2;
+          TT_DEPTH[ttIdx] = depth;
+          TT_FLAG[ttIdx] = TT_EXACT;
+          TT_SCORE[ttIdx] = WIN_SCORE - 1;
+          TT_MOVE[ttIdx] = winMove;
+          return winVal;
+        }
+
+        const nBTop = side === 0 ? nMyTop : bTop;
+        const nBBot = side === 0 ? nMyBot : bBot;
+        const nWTop = side === 1 ? nMyTop : wTop;
+        const nWBot = side === 1 ? nMyBot : wBot;
+
+        const pq = CELL_QUAD[idx];
+        let usedNoOp = false;
+
+        for (let q = 0; q < 4; q++) {
+          const isBotQ = q >= 2;
+          const isRightQ = (q & 1) !== 0;
+
+          let bCode = pCodeB[q];
+          let wCode = pCodeW[q];
+          if (q === pq) {
+            bCode = extractQuadCode(isBotQ ? nBBot : nBTop, isRightQ);
+            wCode = extractQuadCode(isBotQ ? nWBot : nWTop, isRightQ);
+          }
+
+          // Check CW vs post-placement
+          const rB_CW = rotateHalf(isBotQ ? nBBot : nBTop, isRightQ, 0, bCode);
+          const rW_CW = rotateHalf(isBotQ ? nWBot : nWTop, isRightQ, 0, wCode);
+          const sameAsOrigCW =
+            rB_CW === (isBotQ ? nBBot : nBTop) && rW_CW === (isBotQ ? nWBot : nWTop);
+
+          if (!sameAsOrigCW || !usedNoOp) {
+            if (sameAsOrigCW) usedNoOp = true;
+            const code = encodeMove(idx, q, 0);
+            let pri = CELL_POS_WEIGHT[idx];
+            if (code === ttMove) pri = 100000000;
+            else if (code === k1) pri = 50000000;
+            else if (code === k2) pri = 40000000;
+            else pri += HISTORY[idx * 9 + (q * 2)];
+            moves[moveCount] = code;
+            mScores[moveCount] = pri;
+            moveCount++;
+          }
+
+          // Check CCW vs post-placement and vs CW
+          const rB_CCW = rotateHalf(isBotQ ? nBBot : nBTop, isRightQ, 1, bCode);
+          const rW_CCW = rotateHalf(isBotQ ? nWBot : nWTop, isRightQ, 1, wCode);
+          if (rB_CCW === rB_CW && rW_CCW === rW_CW) {
+            continue;
+          }
+          const sameAsOrigCCW =
+            rB_CCW === (isBotQ ? nBBot : nBTop) && rW_CCW === (isBotQ ? nWBot : nWTop);
+
+          if (!sameAsOrigCCW || !usedNoOp) {
+            if (sameAsOrigCCW) usedNoOp = true;
+            const code = encodeMove(idx, q, 1);
+            let pri = CELL_POS_WEIGHT[idx];
+            if (code === ttMove) pri = 100000000;
+            else if (code === k1) pri = 50000000;
+            else if (code === k2) pri = 40000000;
+            else pri += HISTORY[idx * 9 + (q * 2 + 1)];
+            moves[moveCount] = code;
+            mScores[moveCount] = pri;
+            moveCount++;
+          }
+        }
+      }
+
+      if (moveCount === 0) return 0;
+
+      let bestScore = -WIN_SCORE - 100;
+      let bestMove = moves[0];
+      const nextSide = side ^ 1;
+      const nextEmpty = emptyCount - 1;
+
+      // Selection sort next best move lazily during loop
+      for (let i = 0; i < moveCount; i++) {
+        let bestIdx = i;
+        let maxPri = mScores[i];
+        for (let j = i + 1; j < moveCount; j++) {
+          if (mScores[j] > maxPri) {
+            maxPri = mScores[j];
+            bestIdx = j;
+          }
+        }
+        if (bestIdx !== i) {
+          const tm = moves[i];
+          moves[i] = moves[bestIdx];
+          moves[bestIdx] = tm;
+          const ts = mScores[i];
+          mScores[i] = mScores[bestIdx];
+          mScores[bestIdx] = ts;
+        }
+
+        const move = moves[i];
+        const idx = move >>> 4;
+        const rot = move & 15;
+        const q = rot >> 1;
+        const dir = rot & 1;
+
+        const bit = CELL_BIT[idx];
+        const isBot = CELL_IS_BOT[idx];
+
+        let cBTop = side === 0 && !isBot ? bTop | bit : bTop;
+        let cBBot = side === 0 && isBot ? bBot | bit : bBot;
+        let cWTop = side === 1 && !isBot ? wTop | bit : wTop;
+        let cWBot = side === 1 && isBot ? wBot | bit : wBot;
+
+        let nh1 = h1 ^ Z_CELL1[side][idx] ^ Z_SIDE1;
+        let nh2 = h2 ^ Z_CELL2[side][idx] ^ Z_SIDE2;
+
+        const isBotQ = q >= 2;
+        const isRightQ = (q & 1) !== 0;
+
+        const oldBCode = extractQuadCode(isBotQ ? cBBot : cBTop, isRightQ);
+        const oldWCode = extractQuadCode(isBotQ ? cWBot : cWTop, isRightQ);
+
+        if (isBotQ) {
+          cBBot = rotateHalf(cBBot, isRightQ, dir, oldBCode);
+          cWBot = rotateHalf(cWBot, isRightQ, dir, oldWCode);
+        } else {
+          cBTop = rotateHalf(cBTop, isRightQ, dir, oldBCode);
+          cWTop = rotateHalf(cWTop, isRightQ, dir, oldWCode);
+        }
+
+        const newBCode = extractQuadCode(isBotQ ? cBBot : cBTop, isRightQ);
+        const newWCode = extractQuadCode(isBotQ ? cWBot : cWTop, isRightQ);
+
+        nh1 ^= Z_QUAD1[q][0][oldBCode] ^ Z_QUAD1[q][0][newBCode];
+        nh2 ^= Z_QUAD2[q][0][oldBCode] ^ Z_QUAD2[q][0][newBCode];
+        nh1 ^= Z_QUAD1[q][1][oldWCode] ^ Z_QUAD1[q][1][newWCode];
+        nh2 ^= Z_QUAD2[q][1][oldWCode] ^ Z_QUAD2[q][1][newWCode];
+
+        const rMyTop = side === 0 ? cBTop : cWTop;
+        const rMyBot = side === 0 ? cBBot : cWBot;
+        const rOppTop = side === 0 ? cWTop : cBTop;
+        const rOppBot = side === 0 ? cWBot : cBBot;
+
+        const myWon = hasWin(rMyTop, rMyBot);
+        const oppWon = hasWin(rOppTop, rOppBot);
+
+        let val;
+        if (myWon && oppWon) {
+          val = 0;
+        } else if (myWon) {
+          val = WIN_SCORE - (ply + 1);
+        } else if (oppWon) {
+          val = -(WIN_SCORE - (ply + 1));
+        } else if (nextEmpty === 0) {
+          val = 0;
+        } else if (hasFour(rOppTop, rOppBot, rMyTop, rMyBot)) {
+          // Opponent will win immediately on next placement without rotating
+          val = -(WIN_SCORE - (ply + 2));
+        } else {
+          if (i === 0) {
+            val = -negamax(cBTop, cBBot, cWTop, cWBot, nextSide, depth - 1, ply + 1, -beta, -alpha, nh1, nh2, nextEmpty);
+          } else {
+            val = -negamax(cBTop, cBBot, cWTop, cWBot, nextSide, depth - 1, ply + 1, -alpha - 1, -alpha, nh1, nh2, nextEmpty);
+            if (!searchAborted && val > alpha && val < beta) {
+              val = -negamax(cBTop, cBBot, cWTop, cWBot, nextSide, depth - 1, ply + 1, -beta, -alpha, nh1, nh2, nextEmpty);
+            }
+          }
+        }
+
+        if (searchAborted) return 0;
+
+        if (val > bestScore) {
+          bestScore = val;
+          bestMove = move;
+          if (val > alpha) {
+            alpha = val;
+            if (alpha >= beta) {
+              if (move !== KILLER1[ply]) {
+                KILLER2[ply] = KILLER1[ply];
+                KILLER1[ply] = move;
+              }
+              HISTORY[idx * 9 + rot] += depth * depth;
+              break;
+            }
+          }
+        }
+      }
+
+      if (!searchAborted) {
+        let storeScore = bestScore;
+        if (storeScore > WIN_SCORE - 500) storeScore += ply;
+        else if (storeScore < -WIN_SCORE + 500) storeScore -= ply;
+
+        TT_KEY1[ttIdx] = h1;
+        TT_KEY2[ttIdx] = h2;
+        TT_DEPTH[ttIdx] = depth;
+        TT_FLAG[ttIdx] =
+          bestScore <= origAlpha ? TT_UPPER : bestScore >= beta ? TT_LOWER : TT_EXACT;
+        TT_SCORE[ttIdx] = storeScore;
+        TT_MOVE[ttIdx] = bestMove;
+      }
+
+      return bestScore;
+    }
+
+    function findBestMove(board2d, sideStr, maxDepth, timeBudgetMs, jitter) {
+      let bTop = 0;
+      let bBot = 0;
+      let wTop = 0;
+      let wBot = 0;
+      let emptyCount = 0;
+
+      for (let r = 0; r < 6; r++) {
+        for (let c = 0; c < 6; c++) {
+          const cell = board2d[r][c];
+          if (cell === null) {
+            emptyCount++;
+          } else {
+            const bit = 1 << ((r >= 3 ? r - 3 : r) * 6 + c);
+            if (cell === "black") {
+              if (r < 3) bTop |= bit;
+              else bBot |= bit;
+            } else {
+              if (r < 3) wTop |= bit;
+              else wBot |= bit;
+            }
+          }
+        }
+      }
+
+      const side = sideStr === "black" ? 0 : 1;
+      const myTop = side === 0 ? bTop : wTop;
+      const myBot = side === 0 ? bBot : wBot;
+
+      // 1. Check immediate placement-only win at root
+      for (let idx = 0; idx < 36; idx++) {
+        const bit = CELL_BIT[idx];
+        const isBot = CELL_IS_BOT[idx];
+        if (((isBot ? bBot | wBot : bTop | wTop) & bit) !== 0) continue;
+        const nMyTop = isBot ? myTop : myTop | bit;
+        const nMyBot = isBot ? myBot | bit : myBot;
+        if (hasWin(nMyTop, nMyBot)) {
+          return {
+            row: Math.floor(idx / 6),
+            col: idx % 6,
+            quadId: null,
+            direction: null,
+            depthReached: 1,
+            score: WIN_SCORE,
+          };
+        }
+      }
+
+      // Reset killers & decay history between moves
+      KILLER1.fill(-1);
+      KILLER2.fill(-1);
+      for (let i = 0; i < HISTORY.length; i++) HISTORY[i] >>= 2;
+
+      const [h1, h2] = computeHashFromBoard(bTop, bBot, wTop, wBot, side);
+
+      // Build root candidate list once and sort incrementally by iterative deepening
+      const rootMoves = [];
+      const occTop = bTop | wTop;
+      const occBot = bBot | wBot;
+      const pCodeB = [
+        extractQuadCode(bTop, false),
+        extractQuadCode(bTop, true),
+        extractQuadCode(bBot, false),
+        extractQuadCode(bBot, true),
+      ];
+      const pCodeW = [
+        extractQuadCode(wTop, false),
+        extractQuadCode(wTop, true),
+        extractQuadCode(wBot, false),
+        extractQuadCode(wBot, true),
+      ];
+
+      for (let idx = 0; idx < 36; idx++) {
+        const bit = CELL_BIT[idx];
+        const isBot = CELL_IS_BOT[idx];
+        if (((isBot ? occBot : occTop) & bit) !== 0) continue;
+
+        const nBTop = side === 0 && !isBot ? bTop | bit : bTop;
+        const nBBot = side === 0 && isBot ? bBot | bit : bBot;
+        const nWTop = side === 1 && !isBot ? wTop | bit : wTop;
+        const nWBot = side === 1 && isBot ? wBot | bit : wBot;
+        const pq = CELL_QUAD[idx];
+        let usedNoOp = false;
+
+        for (let q = 0; q < 4; q++) {
+          const isBotQ = q >= 2;
+          const isRightQ = (q & 1) !== 0;
+
+          let bCode = pCodeB[q];
+          let wCode = pCodeW[q];
+          if (q === pq) {
+            bCode = extractQuadCode(isBotQ ? nBBot : nBTop, isRightQ);
+            wCode = extractQuadCode(isBotQ ? nWBot : nWTop, isRightQ);
+          }
+
+          const rB_CW = rotateHalf(isBotQ ? nBBot : nBTop, isRightQ, 0, bCode);
+          const rW_CW = rotateHalf(isBotQ ? nWBot : nWTop, isRightQ, 0, wCode);
+          const sameOrigCW =
+            rB_CW === (isBotQ ? nBBot : nBTop) && rW_CW === (isBotQ ? nWBot : nWTop);
+
+          if (!sameOrigCW || !usedNoOp) {
+            if (sameOrigCW) usedNoOp = true;
+            rootMoves.push({
+              code: encodeMove(idx, q, 0),
+              idx,
+              q,
+              dir: 0,
+              score: CELL_POS_WEIGHT[idx],
+            });
+          }
+
+          const rB_CCW = rotateHalf(isBotQ ? nBBot : nBTop, isRightQ, 1, bCode);
+          const rW_CCW = rotateHalf(isBotQ ? nWBot : nWTop, isRightQ, 1, wCode);
+          if (rB_CCW === rB_CW && rW_CCW === rW_CW) continue;
+          const sameOrigCCW =
+            rB_CCW === (isBotQ ? nBBot : nBTop) && rW_CCW === (isBotQ ? nWBot : nWTop);
+          if (!sameOrigCCW || !usedNoOp) {
+            if (sameOrigCCW) usedNoOp = true;
+            rootMoves.push({
+              code: encodeMove(idx, q, 1),
+              idx,
+              q,
+              dir: 1,
+              score: CELL_POS_WEIGHT[idx],
+            });
+          }
+        }
+      }
+
+      // Check immediate 1-move rotation wins at root first
+      for (let i = 0; i < rootMoves.length; i++) {
+        const m = rootMoves[i];
+        const bit = CELL_BIT[m.idx];
+        const isBot = CELL_IS_BOT[m.idx];
+        let cBTop = side === 0 && !isBot ? bTop | bit : bTop;
+        let cBBot = side === 0 && isBot ? bBot | bit : bBot;
+        let cWTop = side === 1 && !isBot ? wTop | bit : wTop;
+        let cWBot = side === 1 && isBot ? wBot | bit : wBot;
+
+        const isBotQ = m.q >= 2;
+        const isRightQ = (m.q & 1) !== 0;
+        const bCode = extractQuadCode(isBotQ ? cBBot : cBTop, isRightQ);
+        const wCode = extractQuadCode(isBotQ ? cWBot : cWTop, isRightQ);
+        if (isBotQ) {
+          cBBot = rotateHalf(cBBot, isRightQ, m.dir, bCode);
+          cWBot = rotateHalf(cWBot, isRightQ, m.dir, wCode);
+        } else {
+          cBTop = rotateHalf(cBTop, isRightQ, m.dir, bCode);
+          cWTop = rotateHalf(cWTop, isRightQ, m.dir, wCode);
+        }
+        const rMyTop = side === 0 ? cBTop : cWTop;
+        const rMyBot = side === 0 ? cBBot : cWBot;
+        const rOppTop = side === 0 ? cWTop : cBTop;
+        const rOppBot = side === 0 ? cWBot : cBBot;
+        if (hasWin(rMyTop, rMyBot) && !hasWin(rOppTop, rOppBot)) {
+          return {
+            row: Math.floor(m.idx / 6),
+            col: m.idx % 6,
+            quadId: m.q,
+            direction: m.dir === 0 ? "cw" : "ccw",
+            depthReached: 1,
+            score: WIN_SCORE - 1,
+          };
+        }
+      }
+
+      deadline = Date.now() + timeBudgetMs;
+      searchAborted = false;
+      nodesVisited = 0;
+
+      let bestRootMove = rootMoves[0];
+      let bestRootScore = -WIN_SCORE;
+      let depthReached = 0;
+
+      // Adaptive max depth: slightly deeper when fewer empty cells remain
+      const effectiveMaxDepth = emptyCount <= 14 ? Math.max(maxDepth, 5) : maxDepth;
+
+      for (let depth = 1; depth <= effectiveMaxDepth; depth++) {
+        let alpha = -WIN_SCORE - 100;
+        const beta = WIN_SCORE + 100;
+        let iterBest = rootMoves[0];
+        let iterBestScore = -WIN_SCORE - 100;
+
+        rootMoves.sort((a, b) => b.score - a.score);
+
+        for (let i = 0; i < rootMoves.length; i++) {
+          const m = rootMoves[i];
+          const bit = CELL_BIT[m.idx];
+          const isBot = CELL_IS_BOT[m.idx];
+
+          let cBTop = side === 0 && !isBot ? bTop | bit : bTop;
+          let cBBot = side === 0 && isBot ? bBot | bit : bBot;
+          let cWTop = side === 1 && !isBot ? wTop | bit : wTop;
+          let cWBot = side === 1 && isBot ? wBot | bit : wBot;
+
+          let nh1 = h1 ^ Z_CELL1[side][m.idx] ^ Z_SIDE1;
+          let nh2 = h2 ^ Z_CELL2[side][m.idx] ^ Z_SIDE2;
+
+          const isBotQ = m.q >= 2;
+          const isRightQ = (m.q & 1) !== 0;
+          const oldBCode = extractQuadCode(isBotQ ? cBBot : cBTop, isRightQ);
+          const oldWCode = extractQuadCode(isBotQ ? cWBot : cWTop, isRightQ);
+
+          if (isBotQ) {
+            cBBot = rotateHalf(cBBot, isRightQ, m.dir, oldBCode);
+            cWBot = rotateHalf(cWBot, isRightQ, m.dir, oldWCode);
+          } else {
+            cBTop = rotateHalf(cBTop, isRightQ, m.dir, oldBCode);
+            cWTop = rotateHalf(cWTop, isRightQ, m.dir, oldWCode);
+          }
+
+          const newBCode = extractQuadCode(isBotQ ? cBBot : cBTop, isRightQ);
+          const newWCode = extractQuadCode(isBotQ ? cWBot : cWTop, isRightQ);
+          nh1 ^= Z_QUAD1[m.q][0][oldBCode] ^ Z_QUAD1[m.q][0][newBCode];
+          nh2 ^= Z_QUAD2[m.q][0][oldBCode] ^ Z_QUAD2[m.q][0][newBCode];
+          nh1 ^= Z_QUAD1[m.q][1][oldWCode] ^ Z_QUAD1[m.q][1][newWCode];
+          nh2 ^= Z_QUAD2[m.q][1][oldWCode] ^ Z_QUAD2[m.q][1][newWCode];
+
+          const rMyTop = side === 0 ? cBTop : cWTop;
+          const rMyBot = side === 0 ? cBBot : cWBot;
+          const rOppTop = side === 0 ? cWTop : cBTop;
+          const rOppBot = side === 0 ? cWBot : cBBot;
+
+          const myWon = hasWin(rMyTop, rMyBot);
+          const oppWon = hasWin(rOppTop, rOppBot);
+
+          let val;
+          if (myWon && oppWon) {
+            val = 0;
+          } else if (myWon) {
+            val = WIN_SCORE - 1;
+          } else if (oppWon) {
+            val = -(WIN_SCORE - 1);
+          } else if (emptyCount - 1 === 0) {
+            val = 0;
+          } else if (hasFour(rOppTop, rOppBot, rMyTop, rMyBot)) {
+            val = -(WIN_SCORE - 2);
+          } else {
+            if (i === 0) {
+              val = -negamax(cBTop, cBBot, cWTop, cWBot, side ^ 1, depth - 1, 1, -beta, -alpha, nh1, nh2, emptyCount - 1);
+            } else {
+              val = -negamax(cBTop, cBBot, cWTop, cWBot, side ^ 1, depth - 1, 1, -alpha - 1, -alpha, nh1, nh2, emptyCount - 1);
+              if (!searchAborted && val > alpha && val < beta) {
+                val = -negamax(cBTop, cBBot, cWTop, cWBot, side ^ 1, depth - 1, 1, -beta, -alpha, nh1, nh2, emptyCount - 1);
+              }
+            }
+          }
+
+          if (searchAborted) break;
+
+          m.score = val;
+          if (val > iterBestScore) {
+            iterBestScore = val;
+            iterBest = m;
+            if (val > alpha) alpha = val;
+          }
+        }
+
+        if (searchAborted) {
+          // If even depth 1 didn't complete (very unlikely), keep best completed move
+          break;
+        }
+
+        // Slight randomized tie-breaker among equally scored top moves (or jitter in medium/hard)
+        let chosen = iterBest;
+        if (jitter > 0 || (emptyCount >= 32 && iterBestScore < WIN_SCORE - 500)) {
+          const band = jitter > 0 ? jitter : 2;
+          const topCandidates = rootMoves.filter((m) => m.score >= iterBestScore - band);
+          if (topCandidates.length > 1) {
+            chosen = topCandidates[Math.floor(Math.random() * topCandidates.length)];
+          }
+        }
+
+        bestRootMove = chosen;
+        bestRootScore = iterBestScore;
+        depthReached = depth;
+
+        if (bestRootScore >= WIN_SCORE - 20) {
+          break;
+        }
+      }
+
+      return {
+        row: Math.floor(bestRootMove.idx / 6),
+        col: bestRootMove.idx % 6,
+        quadId: bestRootMove.q,
+        direction: bestRootMove.dir === 0 ? "cw" : "ccw",
+        depthReached,
+        score: bestRootScore,
+      };
+    }
+
+    return { findBestMove };
+  }
+
+  /* =========================================================================
+   * AI Runner: Blob Web Worker with seamless fallback
+   * ========================================================================= */
+  let aiWorker = null;
+  let localEngine = null;
+  let aiWorkerBroken = false;
+  let activeSearchId = 0;
+
+  function ensureAiWorker() {
+    const isHttpOrigin =
+      typeof window !== "undefined" &&
+      (window.location.protocol === "http:" || window.location.protocol === "https:");
+    if (!isHttpOrigin || aiWorker || aiWorkerBroken || typeof Worker === "undefined" || typeof Blob === "undefined") {
+      return aiWorker;
+    }
+    try {
+      const workerCode = `
+        const engine = (${createPentagoEngine.toString()})();
+        self.onmessage = function(e) {
+          const { searchId, board, side, maxDepth, timeBudgetMs, jitter } = e.data;
+          const move = engine.findBestMove(board, side, maxDepth, timeBudgetMs, jitter);
+          self.postMessage({ searchId, move });
+        };
+      `;
+      const blob = new Blob([workerCode], { type: "application/javascript" });
+      const url = URL.createObjectURL(blob);
+      aiWorker = new Worker(url);
+      URL.revokeObjectURL(url);
+      aiWorker.onmessage = (e) => {
+        const { searchId, move } = e.data;
+        if (searchId !== activeSearchId) return;
+        executeAiMove(move, searchId);
+      };
+      aiWorker.onerror = () => {
+        aiWorkerBroken = true;
+        if (aiWorker) {
+          aiWorker.terminate();
+          aiWorker = null;
+        }
+        // Retry on fallback if still waiting for AI
+        if (isAiTurn() && state.phase === "place") {
+          runFallbackAiSearch(activeSearchId);
+        }
+      };
+    } catch (_err) {
+      aiWorkerBroken = true;
+      aiWorker = null;
+    }
+    return aiWorker;
+  }
+
+  function runFallbackAiSearch(searchId) {
+    if (!localEngine) localEngine = createPentagoEngine();
+    const cfg = DIFFICULTY_CONFIG[state.aiDifficulty];
+    window.setTimeout(() => {
+      if (searchId !== activeSearchId || !isAiTurn() || state.phase !== "place") return;
+      const move = localEngine.findBestMove(
+        state.board,
+        state.currentPlayer,
+        cfg.maxDepth,
+        cfg.timeBudgetMs,
+        cfg.jitter
+      );
+      if (searchId !== activeSearchId) return;
+      executeAiMove(move, searchId);
+    }, 35);
+  }
+
+  /* =========================================================================
+   * Game State & DOM References
+   * ========================================================================= */
+  const state = {
+    opponentType: "ai", // "ai" | "human"
+    aiDifficulty: "master", // "medium" | "hard" | "master"
+    humanColor: "black", // "black" | "white"
+    isAiThinking: false,
+
+    mode: "tournament", // "tournament" | "single"
+    board: createEmptyBoard(),
+    currentPlayer: "black",
+    phase: "place", // "place" | "rotate" | "gameover"
+    moveCount: 0,
+    setNumber: 1,
+    setResults: [null, null, null],
+    matchOver: false,
+    matchOutcomeText: "",
+    scores: {
+      black: 0,
+      white: 0,
+    },
+    winner: null,
+    winReason: "",
+    winningCells: new Set(),
+    lastPlacedKey: null,
+    isAnimating: false,
+
+    clockEnabled: false,
+    clocksMs: {
+      black: SET_CLOCK_MS,
+      white: SET_CLOCK_MS,
+    },
+    lastTickAt: null,
+    clockIntervalId: null,
+  };
+
+  const boardEl = document.getElementById("board");
+  const statusTextEl = document.getElementById("status-text");
+  const phaseBadgeEl = document.getElementById("phase-badge");
+  const moveCounterEl = document.getElementById("move-counter");
+  const blackCardEl = document.getElementById("player-black-card");
+  const whiteCardEl = document.getElementById("player-white-card");
+  const nameBlackEl = document.getElementById("name-black");
+  const nameWhiteEl = document.getElementById("name-white");
+  const scoreBlackEl = document.getElementById("score-black");
+  const scoreWhiteEl = document.getElementById("score-white");
+  const clockBlackEl = document.getElementById("clock-black");
+  const clockWhiteEl = document.getElementById("clock-white");
+  const resetBtn = document.getElementById("reset-btn");
+  const rulesBtn = document.getElementById("rules-btn");
+  const rulesPanel = document.getElementById("rules-panel");
+  const footerHintEl = document.getElementById("footer-hint");
+  const tournamentBarEl = document.getElementById("tournament-bar");
+  const setIndicatorEl = document.getElementById("set-indicator");
+  const starterIndicatorEl = document.getElementById("starter-indicator");
+  const setHistoryEl = document.getElementById("set-history");
+  const nextSetBtn = document.getElementById("next-set-btn");
+  const modeTournamentBtn = document.getElementById("mode-tournament-btn");
+  const modeSingleBtn = document.getElementById("mode-single-btn");
+  const opponentAiBtn = document.getElementById("opponent-ai-btn");
+  const opponentHumanBtn = document.getElementById("opponent-human-btn");
+  const aiOptionsBar = document.getElementById("ai-options-bar");
+  const aiDiffBtns = document.querySelectorAll(".ai-diff-btn");
+  const aiColorBtns = document.querySelectorAll(".ai-color-btn");
+  const clockToggleBtn = document.getElementById("clock-toggle-btn");
+  const clockToggleLabel = document.getElementById("clock-toggle-label");
+
+  const cellRefs = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
+  const quadrantEls = [];
+  const rotateBtnEls = [];
+
+  function createEmptyBoard() {
+    return Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
+  }
+
+  function cellKey(row, col) {
+    return `${row},${col}`;
+  }
+
+  function getAiColor() {
+    return state.humanColor === "black" ? "white" : "black";
+  }
+
+  function isAiTurn() {
+    return state.opponentType === "ai" && state.currentPlayer === getAiColor();
+  }
+
+  function formatScore(value) {
+    return Number.isInteger(value) ? String(value) : String(value).replace(".", ",");
+  }
+
+  function formatClock(ms) {
+    const clamped = Math.max(0, Math.ceil(ms / 1000));
+    const minutes = Math.floor(clamped / 60);
+    const seconds = clamped % 60;
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }
+
+  function createArrowSvg(direction) {
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+
+    const path = document.createElementNS(svgNS, "path");
+    if (direction === "ccw") {
+      path.setAttribute("d", "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5");
+    } else {
+      path.setAttribute("d", "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5");
+    }
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function buildBoardDom() {
+    boardEl.innerHTML = "";
+    quadrantEls.length = 0;
+    rotateBtnEls.length = 0;
+
+    QUADRANT_META.forEach((quad) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "quadrant-wrapper";
+      wrapper.dataset.quadrant = String(quad.id);
+
+      const controls = document.createElement("div");
+      controls.className = "quadrant-controls";
+
+      const label = document.createElement("span");
+      label.className = "quadrant-label";
+      label.textContent = quad.label;
+
+      const btnGroup = document.createElement("div");
+      btnGroup.className = "rotate-group";
+
+      const ccwBtn = createRotateButton(quad, "ccw", "Saat Yönünün Tersine 90° Döndür");
+      const cwBtn = createRotateButton(quad, "cw", "Saat Yönünde 90° Döndür");
+
+      btnGroup.append(ccwBtn, cwBtn);
+      controls.append(label, btnGroup);
+
+      const quadrantEl = document.createElement("div");
+      quadrantEl.className = "quadrant";
+      quadrantEl.dataset.quadrant = String(quad.id);
+
+      for (let r = 0; r < BLOCK_SIZE; r++) {
+        for (let c = 0; c < BLOCK_SIZE; c++) {
+          const globalRow = quad.rowOffset + r;
+          const globalCol = quad.colOffset + c;
+
+          const cellBtn = document.createElement("button");
+          cellBtn.type = "button";
+          cellBtn.className = "cell is-empty";
+          cellBtn.dataset.row = String(globalRow);
+          cellBtn.dataset.col = String(globalCol);
+          cellBtn.setAttribute(
+            "aria-label",
+            `${quad.label} blok, ${r + 1}. satır ${c + 1}. sütun`
+          );
+          cellBtn.addEventListener("click", () => handleHumanCellClick(globalRow, globalCol));
+
+          cellRefs[globalRow][globalCol] = cellBtn;
+          quadrantEl.appendChild(cellBtn);
+        }
+      }
+
+      wrapper.append(controls, quadrantEl);
+      boardEl.appendChild(wrapper);
+      quadrantEls.push(quadrantEl);
+      rotateBtnEls.push(ccwBtn, cwBtn);
+    });
+  }
+
+  function createRotateButton(quad, direction, titleText) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rotate-btn";
+    btn.title = `${quad.label} Blok — ${titleText}`;
+    btn.setAttribute("aria-label", `${quad.label} blok ${titleText}`);
+    btn.appendChild(createArrowSvg(direction));
+
+    btn.addEventListener("mouseenter", () => {
+      if (state.phase === "rotate" && !state.isAnimating && !isAiTurn()) {
+        quadrantEls[quad.id].classList.add("is-highlighted");
+      }
+    });
+    btn.addEventListener("mouseleave", () => {
+      quadrantEls[quad.id].classList.remove("is-highlighted");
+    });
+    btn.addEventListener("click", () => handleHumanRotateClick(quad.id, direction));
+
+    return btn;
+  }
+
+  function handleHumanCellClick(row, col) {
+    if (isAiTurn() || state.isAiThinking) return;
+    placeStone(row, col);
+  }
+
+  function handleHumanRotateClick(quadId, direction) {
+    if (isAiTurn() || state.isAiThinking) return;
+    rotateQuadrant(quadId, direction);
+  }
+
+  function placeStone(row, col) {
+    if (state.isAnimating || state.phase !== "place") return;
+    if (state.board[row][col] !== null) return;
+
+    state.board[row][col] = state.currentPlayer;
+    state.moveCount += 1;
+    state.lastPlacedKey = cellKey(row, col);
+
+    const outcome = evaluateBoard();
+    if (outcome.status !== "ongoing") {
+      finishSet(outcome);
+      render(true);
+      return;
+    }
+
+    state.phase = "rotate";
+    render(true);
+  }
+
+  function rotateQuadrant(quadId, direction) {
+    if (state.isAnimating || state.phase !== "rotate") return;
+
+    state.isAnimating = true;
+    const quadrantEl = quadrantEls[quadId];
+    quadrantEl.classList.remove("is-highlighted");
+    setRotateButtonsDisabled(true);
+
+    const angle = direction === "cw" ? 90 : -90;
+    quadrantEl.style.transform = `rotate(${angle}deg)`;
+
+    const animSearchGen = activeSearchId;
+    window.setTimeout(() => {
+      if (animSearchGen !== activeSearchId) {
+        // A reset happened during animation
+        quadrantEl.classList.add("no-transition");
+        quadrantEl.style.transform = "";
+        void quadrantEl.offsetWidth;
+        quadrantEl.classList.remove("no-transition");
+        state.isAnimating = false;
+        return;
+      }
+
+      rotateQuadrantInState(quadId, direction);
+      updateLastPlacedAfterRotation(quadId, direction);
+
+      quadrantEl.classList.add("no-transition");
+      quadrantEl.style.transform = "";
+      void quadrantEl.offsetWidth;
+      quadrantEl.classList.remove("no-transition");
+
+      state.isAnimating = false;
+
+      const outcome = evaluateBoard();
+      if (outcome.status !== "ongoing") {
+        finishSet(outcome);
+        render(false);
+        return;
+      }
+
+      state.currentPlayer = state.currentPlayer === "black" ? "white" : "black";
+      state.phase = "place";
+      state.lastTickAt = Date.now();
+      render(false);
+      maybeTriggerAiTurn();
+    }, ROTATION_DURATION_MS);
+  }
+
+  function maybeTriggerAiTurn() {
+    if (!isAiTurn() || state.phase !== "place" || state.isAnimating || state.isAiThinking) {
+      return;
+    }
+
+    state.isAiThinking = true;
+    const searchId = ++activeSearchId;
+    render(false);
+
+    const cfg = DIFFICULTY_CONFIG[state.aiDifficulty];
+    const worker = ensureAiWorker();
+    if (worker) {
+      worker.postMessage({
+        searchId,
+        board: state.board,
+        side: state.currentPlayer,
+        maxDepth: cfg.maxDepth,
+        timeBudgetMs: cfg.timeBudgetMs,
+        jitter: cfg.jitter,
+      });
+    } else {
+      runFallbackAiSearch(searchId);
+    }
+  }
+
+  function executeAiMove(move, searchId) {
+    if (searchId !== activeSearchId || !isAiTurn() || state.phase !== "place") {
+      state.isAiThinking = false;
+      return;
+    }
+
+    state.isAiThinking = false;
+    placeStone(move.row, move.col);
+
+    // If placement won immediately (or ended set), no rotation needed
+    if (state.phase !== "rotate" || move.quadId === null) {
+      return;
+    }
+
+    // Highlight target block briefly so human clearly sees AI's placement + rotation
+    quadrantEls[move.quadId].classList.add("is-highlighted");
+    window.setTimeout(() => {
+      if (searchId !== activeSearchId || state.phase !== "rotate") return;
+      rotateQuadrant(move.quadId, move.direction);
+    }, 340);
+  }
+
+  function cancelPendingAi() {
+    activeSearchId++;
+    state.isAiThinking = false;
+    quadrantEls.forEach((el) => el.classList.remove("is-highlighted"));
+  }
+
+  function rotateQuadrantInState(quadId, direction) {
+    const { rowOffset, colOffset } = QUADRANT_META[quadId];
+    const snapshot = Array.from({ length: BLOCK_SIZE }, (_, r) =>
+      Array.from({ length: BLOCK_SIZE }, (_, c) => state.board[rowOffset + r][colOffset + c])
+    );
+
+    for (let r = 0; r < BLOCK_SIZE; r++) {
+      for (let c = 0; c < BLOCK_SIZE; c++) {
+        if (direction === "cw") {
+          state.board[rowOffset + c][colOffset + (BLOCK_SIZE - 1 - r)] = snapshot[r][c];
+        } else {
+          state.board[rowOffset + (BLOCK_SIZE - 1 - c)][colOffset + r] = snapshot[r][c];
+        }
+      }
+    }
+  }
+
+  function updateLastPlacedAfterRotation(quadId, direction) {
+    if (!state.lastPlacedKey) return;
+    const [rStr, cStr] = state.lastPlacedKey.split(",");
+    const row = Number(rStr);
+    const col = Number(cStr);
+    const { rowOffset, colOffset } = QUADRANT_META[quadId];
+
+    const localR = row - rowOffset;
+    const localC = col - colOffset;
+    if (localR < 0 || localR >= BLOCK_SIZE || localC < 0 || localC >= BLOCK_SIZE) {
+      return;
+    }
+
+    const newLocalR = direction === "cw" ? localC : BLOCK_SIZE - 1 - localC;
+    const newLocalC = direction === "cw" ? BLOCK_SIZE - 1 - localR : localR;
+    state.lastPlacedKey = cellKey(rowOffset + newLocalR, colOffset + newLocalC);
+  }
+
+  function evaluateBoard() {
+    const directions = [
+      [0, 1],
+      [1, 0],
+      [1, 1],
+      [1, -1],
+    ];
+
+    const winningByColor = {
+      black: new Set(),
+      white: new Set(),
+    };
+
+    for (let r = 0; r < BOARD_SIZE; r++) {
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        const color = state.board[r][c];
+        if (!color) continue;
+
+        for (const [dr, dc] of directions) {
+          const endR = r + (WIN_LENGTH - 1) * dr;
+          const endC = c + (WIN_LENGTH - 1) * dc;
+          if (endR < 0 || endR >= BOARD_SIZE || endC < 0 || endC >= BOARD_SIZE) {
+            continue;
+          }
+
+          let matched = true;
+          for (let step = 1; step < WIN_LENGTH; step++) {
+            if (state.board[r + step * dr][c + step * dc] !== color) {
+              matched = false;
+              break;
+            }
+          }
+
+          if (matched) {
+            for (let step = 0; step < WIN_LENGTH; step++) {
+              winningByColor[color].add(cellKey(r + step * dr, c + step * dc));
+            }
+          }
+        }
+      }
+    }
+
+    const blackWon = winningByColor.black.size > 0;
+    const whiteWon = winningByColor.white.size > 0;
+
+    if (blackWon && whiteWon) {
+      const combined = new Set([...winningByColor.black, ...winningByColor.white]);
+      return {
+        status: "draw",
+        reason: "İki taraf da aynı anda 5'li veya 6'lı dizilim yaptı.",
+        winningCells: combined,
+      };
+    }
+
+    if (blackWon) {
+      return {
+        status: "black",
+        reason:
+          state.phase === "rotate" && state.currentPlayer === "white"
+            ? "Beyaz'ın döndürmesiyle Siyah 5 taşı yan yana getirdi."
+            : "Siyah en az 5 taşı yan yana getirdi.",
+        winningCells: winningByColor.black,
+      };
+    }
+
+    if (whiteWon) {
+      return {
+        status: "white",
+        reason:
+          state.phase === "rotate" && state.currentPlayer === "black"
+            ? "Siyah'ın döndürmesiyle Beyaz 5 taşı yan yana getirdi."
+            : "Beyaz en az 5 taşı yan yana getirdi.",
+        winningCells: winningByColor.white,
+      };
+    }
+
+    const isBoardFull = state.board.every((row) => row.every((cell) => cell !== null));
+    if (isBoardFull) {
+      return {
+        status: "draw",
+        reason: "Tahtada boş yer kalmadı.",
+        winningCells: new Set(),
+      };
+    }
+
+    return { status: "ongoing", reason: "", winningCells: new Set() };
+  }
+
+  function finishSet(outcome) {
+    stopClockLoop();
+    state.isAiThinking = false;
+    state.phase = "gameover";
+    state.winner = outcome.status;
+    state.winReason = outcome.reason;
+    state.winningCells = outcome.winningCells;
+
+    if (outcome.status === "black" || outcome.status === "white") {
+      state.scores[outcome.status] += 1;
+    } else if (outcome.status === "draw") {
+      state.scores.black += 0.5;
+      state.scores.white += 0.5;
+    }
+
+    if (state.mode === "tournament") {
+      state.setResults[state.setNumber - 1] = outcome.status;
+      evaluateTournamentProgress();
+    } else {
+      state.matchOver = true;
+    }
+  }
+
+  function evaluateTournamentProgress() {
+    const blackPts = state.scores.black;
+    const whitePts = state.scores.white;
+
+    if (state.setNumber === 2 && (blackPts >= 2 || whitePts >= 2)) {
+      state.matchOver = true;
+      state.setResults[2] = "skipped";
+      const matchWinner = blackPts > whitePts ? "Siyah" : "Beyaz";
+      const matchPoints = blackPts > whitePts ? "1 – 0" : "0 – 1";
+      state.matchOutcomeText = `Tur Bitti: ${matchWinner} 2 puana ulaştı (${formatScore(blackPts)} – ${formatScore(whitePts)}); 3. set oynanmaz. Tur Puanı: ${matchPoints}.`;
+      return;
+    }
+
+    if (state.setNumber >= MAX_SETS) {
+      state.matchOver = true;
+      if (blackPts > whitePts) {
+        state.matchOutcomeText = `Tur Bitti: Siyah turu kazandı (${formatScore(blackPts)} – ${formatScore(whitePts)}). Tur Puanı: 1 – 0.`;
+      } else if (whitePts > blackPts) {
+        state.matchOutcomeText = `Tur Bitti: Beyaz turu kazandı (${formatScore(blackPts)} – ${formatScore(whitePts)}). Tur Puanı: 0 – 1.`;
+      } else {
+        state.matchOutcomeText = `Tur Berabere (${formatScore(blackPts)} – ${formatScore(whitePts)}). Uzatma seti oynanmaz; Tur Puanı: 0,5 – 0,5.`;
+      }
+      return;
+    }
+
+    state.matchOver = false;
+    state.matchOutcomeText = "";
+  }
+
+  function startNextSet() {
+    if (state.isAnimating || state.mode !== "tournament" || state.matchOver) return;
+    cancelPendingAi();
+    state.setNumber += 1;
+    state.board = createEmptyBoard();
+    state.currentPlayer = SET_STARTERS[state.setNumber - 1];
+    state.phase = "place";
+    state.moveCount = 0;
+    state.winner = null;
+    state.winReason = "";
+    state.winningCells = new Set();
+    state.lastPlacedKey = null;
+    resetSetClocks();
+    render(false);
+    if (state.clockEnabled) startClockLoop();
+    maybeTriggerAiTurn();
+  }
+
+  function resetTourOrGame() {
+    cancelPendingAi();
+    state.isAnimating = false;
+    quadrantEls.forEach((el) => {
+      el.classList.add("no-transition");
+      el.style.transform = "";
+      void el.offsetWidth;
+      el.classList.remove("no-transition");
+    });
+
+    stopClockLoop();
+    state.board = createEmptyBoard();
+    state.setNumber = 1;
+    state.currentPlayer = "black";
+    state.phase = "place";
+    state.moveCount = 0;
+    state.setResults = [null, null, null];
+    state.matchOver = false;
+    state.matchOutcomeText = "";
+    state.scores = { black: 0, white: 0 };
+    state.winner = null;
+    state.winReason = "";
+    state.winningCells = new Set();
+    state.lastPlacedKey = null;
+    resetSetClocks();
+    render(false);
+    if (state.clockEnabled) startClockLoop();
+    maybeTriggerAiTurn();
+  }
+
+  function resetSetClocks() {
+    state.clocksMs.black = SET_CLOCK_MS;
+    state.clocksMs.white = SET_CLOCK_MS;
+    state.lastTickAt = Date.now();
+  }
+
+  function startClockLoop() {
+    stopClockLoop();
+    if (!state.clockEnabled || state.phase === "gameover") return;
+    state.lastTickAt = Date.now();
+    state.clockIntervalId = window.setInterval(() => {
+      if (!state.clockEnabled || state.phase === "gameover" || state.isAnimating) {
+        state.lastTickAt = Date.now();
+        return;
+      }
+
+      const now = Date.now();
+      const elapsed = now - (state.lastTickAt ?? now);
+      state.lastTickAt = now;
+
+      const active = state.currentPlayer;
+      state.clocksMs[active] = Math.max(0, state.clocksMs[active] - elapsed);
+      renderClocks();
+
+      if (state.clocksMs[active] <= 0) {
+        cancelPendingAi();
+        const opponent = active === "black" ? "white" : "black";
+        finishSet({
+          status: opponent,
+          reason: `${PLAYER_LABEL[active]} oyuncunun 15 dakikalık süresi doldu.`,
+          winningCells: new Set(),
+        });
+        render(false);
+      }
+    }, 250);
+  }
+
+  function stopClockLoop() {
+    if (state.clockIntervalId !== null) {
+      window.clearInterval(state.clockIntervalId);
+      state.clockIntervalId = null;
+    }
+  }
+
+  function setRotateButtonsDisabled(disabled) {
+    rotateBtnEls.forEach((btn) => {
+      btn.disabled = disabled;
+    });
+  }
+
+  function renderClocks() {
+    clockBlackEl.hidden = !state.clockEnabled;
+    clockWhiteEl.hidden = !state.clockEnabled;
+    if (!state.clockEnabled) return;
+
+    clockBlackEl.textContent = formatClock(state.clocksMs.black);
+    clockWhiteEl.textContent = formatClock(state.clocksMs.white);
+    clockBlackEl.classList.toggle("is-low", state.clocksMs.black <= 60 * 1000);
+    clockWhiteEl.classList.toggle("is-low", state.clocksMs.white <= 60 * 1000);
+  }
+
+  function renderTournamentBar() {
+    const isTournament = state.mode === "tournament";
+    tournamentBarEl.hidden = !isTournament;
+    if (!isTournament) return;
+
+    const starter = SET_STARTERS[state.setNumber - 1];
+    setIndicatorEl.textContent = `${state.setNumber}. Set / ${MAX_SETS}`;
+    starterIndicatorEl.textContent = `Başlayan: ${PLAYER_LABEL[starter]}`;
+
+    const pills = setHistoryEl.querySelectorAll(".set-pill");
+    pills.forEach((pill, index) => {
+      const res = state.setResults[index];
+      const setNo = index + 1;
+      pill.classList.remove("is-current", "is-done", "is-skipped");
+
+      if (res === "black") {
+        pill.textContent = `${setNo}. Set: Siyah`;
+        pill.classList.add("is-done");
+      } else if (res === "white") {
+        pill.textContent = `${setNo}. Set: Beyaz`;
+        pill.classList.add("is-done");
+      } else if (res === "draw") {
+        pill.textContent = `${setNo}. Set: Berabere`;
+        pill.classList.add("is-done");
+      } else if (res === "skipped") {
+        pill.textContent = `${setNo}. Set: Oynanmaz`;
+        pill.classList.add("is-skipped");
+      } else if (setNo === state.setNumber && state.phase !== "gameover") {
+        pill.textContent = `${setNo}. Set: Sürüyor`;
+        pill.classList.add("is-current");
+      } else {
+        pill.textContent = `${setNo}. Set: —`;
+      }
+    });
+  }
+
+  function render(animateLastPlaced) {
+    const lockedForHuman = isAiTurn() || state.isAiThinking || state.isAnimating;
+    boardEl.dataset.phase = state.phase;
+    boardEl.dataset.turn = state.currentPlayer;
+    boardEl.dataset.locked = String(lockedForHuman);
+
+    for (let r = 0; r < BOARD_SIZE; r++) {
+      for (let c = 0; c < BOARD_SIZE; c++) {
+        const cellEl = cellRefs[r][c];
+        const value = state.board[r][c];
+        const key = cellKey(r, c);
+
+        cellEl.classList.toggle("is-empty", value === null);
+        cellEl.classList.toggle("is-winning", state.winningCells.has(key));
+        cellEl.classList.toggle("is-last-placed", state.lastPlacedKey === key && state.phase !== "gameover");
+        cellEl.setAttribute("aria-disabled", String(state.phase !== "place" || value !== null || lockedForHuman));
+
+        const existingMarble = cellEl.firstElementChild;
+        if (value === null) {
+          if (existingMarble) cellEl.innerHTML = "";
+        } else if (!existingMarble || !existingMarble.classList.contains(value)) {
+          cellEl.innerHTML = "";
+          const marble = document.createElement("span");
+          marble.className = `marble ${value}`;
+          if (animateLastPlaced && state.lastPlacedKey === key) {
+            marble.classList.add("is-placed-anim");
+          }
+          cellEl.appendChild(marble);
+        }
+      }
+    }
+
+    setRotateButtonsDisabled(state.phase !== "rotate" || lockedForHuman);
+
+    if (state.opponentType === "ai") {
+      const diffLabel = DIFFICULTY_LABEL[state.aiDifficulty];
+      nameBlackEl.textContent = state.humanColor === "black" ? "Siyah (Sen)" : `Siyah (YZ • ${diffLabel})`;
+      nameWhiteEl.textContent = state.humanColor === "white" ? "Beyaz (Sen)" : `Beyaz (YZ • ${diffLabel})`;
+    } else {
+      nameBlackEl.textContent = "Siyah";
+      nameWhiteEl.textContent = "Beyaz";
+    }
+
+    scoreBlackEl.textContent = formatScore(state.scores.black);
+    scoreWhiteEl.textContent = formatScore(state.scores.white);
+    moveCounterEl.textContent = `Hamle: ${state.moveCount}`;
+    renderClocks();
+    renderTournamentBar();
+
+    blackCardEl.classList.toggle("is-active", state.phase !== "gameover" && state.currentPlayer === "black");
+    whiteCardEl.classList.toggle("is-active", state.phase !== "gameover" && state.currentPlayer === "white");
+    blackCardEl.classList.toggle("is-winner", state.phase === "gameover" && state.winner === "black");
+    whiteCardEl.classList.toggle("is-winner", state.phase === "gameover" && state.winner === "white");
+
+    phaseBadgeEl.classList.remove("is-rotate", "is-thinking", "is-gameover");
+    nextSetBtn.hidden = true;
+
+    if (state.phase === "gameover") {
+      phaseBadgeEl.textContent = state.matchOver && state.mode === "tournament" ? "Tur Bitti" : "Set Bitti";
+      phaseBadgeEl.classList.add("is-gameover");
+
+      const setOutcomeLabel =
+        state.winner === "draw"
+          ? `Set Berabere! ${state.winReason}`
+          : `${PLAYER_LABEL[state.winner]} Seti Kazandı! ${state.winReason}`;
+
+      if (state.mode === "tournament" && state.matchOver) {
+        statusTextEl.textContent = `${setOutcomeLabel} ${state.matchOutcomeText}`;
+        footerHintEl.textContent = "Yeni bir 3 setlik tur başlatmak için 'Yeni Tur' düğmesine tıklayın.";
+      } else if (state.mode === "tournament" && !state.matchOver) {
+        statusTextEl.textContent = setOutcomeLabel;
+        nextSetBtn.hidden = false;
+        const nextStarter = PLAYER_LABEL[SET_STARTERS[state.setNumber]];
+        nextSetBtn.textContent = `${state.setNumber + 1}. Sete Geç (${nextStarter} Başlar)`;
+        footerHintEl.textContent = `Sıradaki sete geçebilirsiniz. ${state.setNumber + 1}. sete ${nextStarter} başlar.`;
+      } else {
+        statusTextEl.textContent = setOutcomeLabel;
+        footerHintEl.textContent = "Tekrar oynamak için 'Yeni Oyun' düğmesine tıklayın.";
+      }
+    } else if (isAiTurn()) {
+      phaseBadgeEl.textContent = "Yapay Zeka Hamlesi";
+      phaseBadgeEl.classList.add("is-thinking");
+      statusTextEl.textContent = state.isAiThinking
+        ? `${PLAYER_LABEL[state.currentPlayer]} (YZ) en iyi hamleyi hesaplıyor...`
+        : `${PLAYER_LABEL[state.currentPlayer]} (YZ) bloğu döndürüyor...`;
+      footerHintEl.textContent = "Yapay zeka derin arama yaparak hamlesini hazırlıyor.";
+    } else if (state.phase === "place") {
+      phaseBadgeEl.textContent = "1. Adım: Taş Koy";
+      statusTextEl.textContent =
+        state.opponentType === "ai"
+          ? `Sıra sende (${PLAYER_LABEL[state.currentPlayer]}). Boş bir yuvaya taş koy.`
+          : `${PLAYER_LABEL[state.currentPlayer]} oyuncu boş bir yuvaya taş koysun.`;
+      footerHintEl.textContent = "İpucu: Taşı koyduktan sonra boş bile olsa 4 bloktan birini 90° döndürmelisiniz.";
+    } else {
+      phaseBadgeEl.textContent = "2. Adım: Bloğu Döndür";
+      phaseBadgeEl.classList.add("is-rotate");
+      statusTextEl.textContent =
+        state.opponentType === "ai"
+          ? `Şimdi (boş bile olsa) bir 3×3 bloğu 90° döndür.`
+          : `${PLAYER_LABEL[state.currentPlayer]} oyuncu (boş bile olsa) bir 3×3 bloğu 90° döndürsün.`;
+      footerHintEl.textContent = "İstediğiniz bir bloğun üstündeki veya altındaki ↺ / ↻ oklarını kullanın.";
+    }
+
+    resetBtn.textContent = state.mode === "tournament" ? "Yeni Tur" : "Yeni Oyun";
+    modeTournamentBtn.classList.toggle("is-selected", state.mode === "tournament");
+    modeSingleBtn.classList.toggle("is-selected", state.mode === "single");
+    opponentAiBtn.classList.toggle("is-selected", state.opponentType === "ai");
+    opponentHumanBtn.classList.toggle("is-selected", state.opponentType === "human");
+    aiOptionsBar.hidden = state.opponentType !== "ai";
+
+    aiDiffBtns.forEach((btn) => {
+      btn.classList.toggle("is-selected", btn.dataset.diff === state.aiDifficulty);
+    });
+    aiColorBtns.forEach((btn) => {
+      btn.classList.toggle("is-selected", btn.dataset.color === state.humanColor);
+    });
+  }
+
+  function switchMode(newMode) {
+    if (state.mode === newMode) return;
+    state.mode = newMode;
+    resetTourOrGame();
+  }
+
+  function switchOpponent(newType) {
+    if (state.opponentType === newType) return;
+    state.opponentType = newType;
+    resetTourOrGame();
+  }
+
+  resetBtn.addEventListener("click", resetTourOrGame);
+  nextSetBtn.addEventListener("click", startNextSet);
+  modeTournamentBtn.addEventListener("click", () => switchMode("tournament"));
+  modeSingleBtn.addEventListener("click", () => switchMode("single"));
+  opponentAiBtn.addEventListener("click", () => switchOpponent("ai"));
+  opponentHumanBtn.addEventListener("click", () => switchOpponent("human"));
+
+  aiDiffBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const diff = btn.dataset.diff;
+      if (!diff || state.aiDifficulty === diff) return;
+      state.aiDifficulty = diff;
+      render(false);
+    });
+  });
+
+  aiColorBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const color = btn.dataset.color;
+      if (!color || state.humanColor === color) return;
+      state.humanColor = color;
+      resetTourOrGame();
+    });
+  });
+
+  clockToggleBtn.addEventListener("click", () => {
+    state.clockEnabled = !state.clockEnabled;
+    clockToggleBtn.setAttribute("aria-pressed", String(state.clockEnabled));
+    clockToggleLabel.textContent = state.clockEnabled ? "15 Dk Saat: Açık" : "15 Dk Saat: Kapalı";
+
+    if (state.clockEnabled) {
+      resetSetClocks();
+      startClockLoop();
+    } else {
+      stopClockLoop();
+    }
+    renderClocks();
+  });
+
+  rulesBtn.addEventListener("click", () => {
+    const isHidden = rulesPanel.hasAttribute("hidden");
+    if (isHidden) {
+      rulesPanel.removeAttribute("hidden");
+      rulesBtn.setAttribute("aria-expanded", "true");
+    } else {
+      rulesPanel.setAttribute("hidden", "");
+      rulesBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  buildBoardDom();
+  render(false);
+})();
+
+</script>
+</body>
+</html>

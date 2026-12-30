@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f06418" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Saha Yıldızı" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <title>Saha Yıldızı — Çocuklar İçin Basketbol Oyunu</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Konfeti efekti için tam ekran katman (tıklamaları engellemez) -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Üst Bilgi Çubuğu (Header) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="back-home-btn" class="icon-btn" type="button" aria-label="Ana ekrana dön" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6" />
+          </svg>
+        </button>
+        <div class="brand" id="brand-home" role="button" tabindex="0" aria-label="Saha Yıldızı Ana Ekran">
+          <span class="brand-ball" aria-hidden="true">🏀</span>
+          <div class="brand-text">
+            <h1 id="topbar-title">Saha Yıldızı</h1>
+            <p id="topbar-subtitle">Öğren, Oyna, Eğlen!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-stats" aria-label="İstatistikler">
+        <div class="stat-pill stat-streak" title="Günlük Seri">
+          <span aria-hidden="true">🔥</span>
+          <span id="stat-streak">0</span>
+        </div>
+        <div class="stat-pill stat-points" title="Toplam Puan">
+          <span aria-hidden="true">⭐</span>
+          <span id="stat-points">0</span>
+        </div>
+        <button id="sound-toggle-btn" class="icon-btn icon-btn-sm" type="button" aria-label="Ses efektlerini aç veya kapat" aria-pressed="true" title="Ses">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== ANA EKRAN ==================== -->
+      <section id="view-home" class="view view-home" aria-label="Ana Menü">
+        <div class="hero-banner">
+          <div class="hero-court-lines" aria-hidden="true"></div>
+          <div class="hero-copy">
+            <span class="hero-tag" id="hero-tag">Bugün Saha Senin!</span>
+            <h2 id="hero-greeting">Hazır mısın küçük yıldız?</h2>
+            <p id="hero-sub">Kısa oyunlarla basketbol kurallarını kap, sahanın ustası ol!</p>
+          </div>
+          <div class="hero-badge" aria-hidden="true">
+            <div class="hero-hoop">
+              <span class="hero-ball-bounce">🏀</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-grid" role="list">
+          <!-- Kart 1: Günün 11 Sorusu -->
+          <button class="menu-card card-quiz" type="button" data-goto="quiz" role="listitem">
+            <div class="menu-card-icon" aria-hidden="true">
+              <span>🧠</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-top">
+                <h3>Günün 11 Sorusu</h3>
+                <span class="card-badge" id="badge-quiz">0/11</span>
+              </div>
+              <p>Her gün yenilenen sorular, forma tahmini, ipucu zinciri ve MVP rozeti!</p>
+              <div class="mini-progress">
+                <div class="mini-progress-fill" id="progress-quiz" style="width: 0%"></div>
+              </div>
+            </div>
+          </button>
+
+          <!-- Kart 2: Saha Ustası -->
+          <button class="menu-card card-spacing" type="button" data-goto="spacing" role="listitem">
+            <div class="menu-card-icon" aria-hidden="true">
+              <span>🗺️</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-top">
+                <h3>Saha Ustası</h3>
+                <span class="card-badge" id="badge-spacing">0/3</span>
+              </div>
+              <p>Oyuncuları sürükle &amp; bırak, doğru saha yerleşimini kur!</p>
+              <div class="mini-progress">
+                <div class="mini-progress-fill" id="progress-spacing" style="width: 0%"></div>
+              </div>
+            </div>
+          </button>
+
+          <!-- Kart 3: Fundamentals Akademisi -->
+          <button class="menu-card card-fundamentals" type="button" data-goto="fundamentals" role="listitem">
+            <div class="menu-card-icon" aria-hidden="true">
+              <span>👟</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-top">
+                <h3>Temel Hareketler</h3>
+                <span class="card-badge" id="badge-fundamentals">0/5</span>
+              </div>
+              <p>Dripling, pas, şut, savunma ve pivot için 1 dakikalık görevler!</p>
+              <div class="mini-progress">
+                <div class="mini-progress-fill" id="progress-fundamentals" style="width: 0%"></div>
+              </div>
+            </div>
+          </button>
+
+          <!-- Kart 4: Mola Zamanı - Pentago -->
+          <button class="menu-card card-pentago" type="button" data-goto="pentago" role="listitem">
+            <div class="menu-card-icon" aria-hidden="true">
+              <span>♟️</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-top">
+                <h3>Mola: Pentago</h3>
+                <span class="card-badge badge-play">Oyna!</span>
+              </div>
+              <p>Antrenman arası kafa dağıt: Taş koy, 90° çevir, 5’li yap!</p>
+              <div class="menu-card-tags">
+                <span>2 Kişilik</span>
+                <span>Bilgisayara Karşı</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Kart 5: Isınma Modu -->
+          <button class="menu-card card-warmup" type="button" data-goto="warmup" role="listitem">
+            <div class="menu-card-icon" aria-hidden="true">
+              <span>🏃</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-top">
+                <h3>Isınma Modu</h3>
+                <span class="card-badge" id="badge-warmup">0/6</span>
+              </div>
+              <p>Birlikte yapalım! Sayaçlı eklem açma ve koordinasyon hareketleri.</p>
+              <div class="mini-progress">
+                <div class="mini-progress-fill" id="progress-warmup" style="width: 0%"></div>
+              </div>
+            </div>
+          </button>
+
+          <!-- Kart 6: İkonik Oyuncular -->
+          <button class="menu-card card-icons" type="button" data-goto="icons" role="listitem">
+            <div class="menu-card-icon" aria-hidden="true">
+              <span>⭐</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-top">
+                <h3>İkonik Oyuncular</h3>
+                <span class="card-badge badge-play">6 Efsane</span>
+              </div>
+              <p>Jordan, Kobe, Shaq, Nowitzki ve efsanelerin imza hareketleri!</p>
+            </div>
+          </button>
+
+          <!-- Kart 7: Milli Takım (Türkiye) -->
+          <button class="menu-card card-team menu-card-wide" type="button" data-goto="team" role="listitem">
+            <div class="menu-card-icon" aria-hidden="true">
+              <span>🇹🇷</span>
+            </div>
+            <div class="menu-card-body">
+              <div class="menu-card-top">
+                <h3>Milli Takım (Türkiye)</h3>
+                <span class="card-badge badge-tr">12 Oyuncu</span>
+              </div>
+              <p>12 Dev Adam’ı tanı: boy, mevki, kulüp bilgileri ve pozisyon filtreleri!</p>
+            </div>
+          </button>
+        </div>
+
+        <footer class="home-footer">
+          <span id="daily-tip">💡 Koç İpucu: Top sürerken gözlerin hep sahada olsun, topa değil potaya bak!</span>
+        </footer>
+      </section>
+
+      <!-- ==================== BÖLÜM 1: GÜNÜN 10 SORUSU ==================== -->
+      <section id="view-quiz" class="view view-quiz" aria-label="Günün 10 Sorusu" hidden>
+        <div class="section-card">
+          <div class="quiz-header">
+            <div class="quiz-step-info">
+              <span id="quiz-counter" class="pill-strong">Soru 1 / 11</span>
+              <span id="quiz-difficulty" class="diff-badge diff-easy">Kolay</span>
+              <span id="quiz-type-badge" class="type-badge">Seçmeli</span>
+              <span id="quiz-points-badge" class="points-badge">⭐ 2p</span>
+            </div>
+            <div class="quiz-score-live">
+              <span aria-hidden="true">⭐</span>
+              <span id="quiz-correct-count">0</span>
+            </div>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div id="quiz-progress-bar" class="progress-fill" style="width: 10%"></div>
+          </div>
+
+          <!-- Aktif Soru Alanı -->
+          <div id="quiz-question-area" class="quiz-question-area">
+            <div id="quiz-visual" class="quiz-visual" hidden></div>
+            <h2 id="quiz-question-text" class="quiz-question-text"></h2>
+            <div id="quiz-body" class="quiz-body"></div>
+          </div>
+
+          <!-- Geri Bildirim Kutusu -->
+          <div id="quiz-feedback" class="quiz-feedback" hidden role="status" aria-live="polite">
+            <div class="feedback-head">
+              <span id="feedback-emoji" class="feedback-emoji" aria-hidden="true">🎉</span>
+              <strong id="feedback-title">Harika!</strong>
+            </div>
+            <p id="feedback-text" class="feedback-text"></p>
+            <div id="feedback-fact" class="feedback-fact" hidden>
+              <span class="fact-label">Bunu biliyor muydun?</span>
+              <p id="feedback-fact-text"></p>
+            </div>
+            <button id="quiz-next-btn" class="btn btn-primary btn-block" type="button">
+              Sonraki Soru →
+            </button>
+          </div>
+
+          <!-- Quiz Sonuç Ekranı -->
+          <div id="quiz-summary" class="quiz-summary" hidden>
+            <div class="summary-trophy" id="summary-trophy" aria-hidden="true">🏆</div>
+            <h2 id="summary-title">Süper Maç Çıkardın!</h2>
+            <p id="summary-subtitle"></p>
+            <div class="summary-stats">
+              <div class="summary-stat">
+                <span class="sum-val" id="sum-correct">0/10</span>
+                <span class="sum-lbl">Doğru</span>
+              </div>
+              <div class="summary-stat">
+                <span class="sum-val" id="sum-points">+0</span>
+                <span class="sum-lbl">Kazanılan Puan</span>
+              </div>
+              <div class="summary-stat">
+                <span class="sum-val" id="sum-streak">1</span>
+                <span class="sum-lbl">Günlük Seri</span>
+              </div>
+            </div>
+            <div class="summary-actions">
+              <button id="quiz-retry-btn" class="btn btn-primary btn-block" type="button">
+                Tekrar Oyna 🔁
+              </button>
+              <button class="btn btn-secondary btn-block" type="button" data-goto="home">
+                Ana Ekrana Dön
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="quiz-scoreboard" class="section-card scoreboard-card"></div>
+      </section>
+
+      <!-- ==================== BÖLÜM 2: SAHA USTASI (SPACING) ==================== -->
+      <section id="view-spacing" class="view view-spacing" aria-label="Saha Ustası" hidden>
+        <div class="section-card spacing-card">
+          <div class="drill-tabs" id="spacing-drill-tabs" role="tablist" aria-label="Diziliş Seçimi">
+            <!-- JS ile doldurulacak -->
+          </div>
+
+          <div class="drill-info">
+            <div class="drill-title-row">
+              <h2 id="drill-title">5-Out Dizilişi</h2>
+              <span id="drill-done-badge" class="done-chip" hidden>✅ Tamamlandı</span>
+            </div>
+            <p id="drill-desc" class="drill-desc"></p>
+          </div>
+
+          <!-- Yarım Basketbol Sahası (Sürükle & Bırak) -->
+          <div class="court-wrapper">
+            <div id="spacing-court" class="spacing-court" aria-label="Yarım basketbol sahası. Oyuncuları sürükleyip doğru noktalara bırakın.">
+              <!-- SVG saha çizimi -->
+              <svg class="court-svg" viewBox="0 0 360 320" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                <defs>
+                  <pattern id="wood-pattern" width="36" height="36" patternUnits="userSpaceOnUse">
+                    <rect width="36" height="36" fill="#ecc587" />
+                    <path d="M0 18h36M0 36h36" stroke="#dfb26c" stroke-width="1" opacity="0.65" />
+                    <path d="M18 0v18M36 18v18" stroke="#dfb26c" stroke-width="1" opacity="0.55" />
+                  </pattern>
+                </defs>
+
+                <!-- Parke zemin -->
+                <rect x="0" y="0" width="360" height="320" rx="14" fill="url(#wood-pattern)" />
+
+                <!-- Boyalı alan (Key / Paint) -->
+                <rect x="115" y="14" width="130" height="122" fill="#d95f18" fill-opacity="0.88" stroke="#fffdf8" stroke-width="3" />
+
+                <!-- Dış sınır çizgisi -->
+                <rect x="14" y="14" width="332" height="292" rx="6" fill="none" stroke="#fffdf8" stroke-width="3.5" />
+
+                <!-- Serbest atış yarım dairesi -->
+                <path d="M 135 136 A 45 45 0 0 0 225 136" fill="none" stroke="#fffdf8" stroke-width="3" />
+                <path d="M 135 136 A 45 45 0 0 1 225 136" fill="none" stroke="#fffdf8" stroke-width="2.5" stroke-dasharray="6 6" opacity="0.85" />
+
+                <!-- 3 sayı çizgisi -->
+                <path d="M 38 14 L 38 82 A 146 146 0 0 0 322 82 L 322 14" fill="none" stroke="#fffdf8" stroke-width="3.5" />
+
+                <!-- Orta saha yay ipucu (alt kenar) -->
+                <path d="M 138 306 A 42 42 0 0 1 222 306" fill="none" stroke="#fffdf8" stroke-width="2.5" opacity="0.85" />
+
+                <!-- Pota ve Panya -->
+                <line x1="154" y1="28" x2="206" y2="28" stroke="#1d2a44" stroke-width="5" stroke-linecap="round" />
+                <circle cx="180" cy="40" r="9.5" fill="none" stroke="#ff6b1a" stroke-width="3.5" />
+                <circle cx="180" cy="40" r="10.5" fill="none" stroke="#fffdf8" stroke-width="1.2" opacity="0.8" />
+                <!-- Çember altı kısıtlı alan yayı -->
+                <path d="M 150 38 A 30 30 0 0 0 210 38" fill="none" stroke="#fffdf8" stroke-width="2" opacity="0.8" />
+
+                <!-- Hedef bölge halkaları katmanı (JS ile kontrol edilir) -->
+                <g id="court-target-zones"></g>
+              </svg>
+
+              <!-- Sürüklenebilir 5 Oyuncu Figürü (JS ile oluşturulacak) -->
+              <div id="court-players-layer" class="court-players-layer"></div>
+            </div>
+          </div>
+
+          <!-- Durum / Geri Bildirim Mesajı -->
+          <div id="spacing-feedback" class="spacing-feedback" role="status" aria-live="polite">
+            <span id="spacing-feedback-icon" aria-hidden="true">👆</span>
+            <span id="spacing-feedback-text">Oyuncuları parmağınla veya fareyle sürükleyip sahaya güzelce dağıt!</span>
+          </div>
+
+          <!-- Kontroller -->
+          <div class="spacing-actions">
+            <button id="spacing-check-btn" class="btn btn-primary btn-grow" type="button">
+              Kontrol Et! ✅
+            </button>
+            <button id="spacing-hint-btn" class="btn btn-secondary" type="button" aria-pressed="true" title="Hedef halkalarını göster veya gizle">
+              💡 İpucu
+            </button>
+            <button id="spacing-reset-btn" class="btn btn-ghost" type="button" title="Oyuncuları karıştır">
+              🔄
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 3: FUNDAMENTALS AKADEMİSİ ==================== -->
+      <section id="view-fundamentals" class="view view-fundamentals" aria-label="Temel Hareketler Akademisi" hidden>
+        <div class="fundamentals-intro">
+          <h2>Temel Hareketler Akademisi</h2>
+          <p>Her kartta 1 dakikalık mini görev var. Yapınca işaretle, yıldızları topla!</p>
+          <div class="fund-pills" id="fundamentals-pills" role="tablist" aria-label="Beceri Seçimi">
+            <!-- JS ile doldurulacak -->
+          </div>
+        </div>
+
+        <div id="fundamentals-cards" class="fundamentals-card-wrap">
+          <!-- JS ile seçili beceri kartı gösterilecek -->
+        </div>
+      </section>
+
+      <!-- ==================== BÖLÜM 4: MOLA ZAMANI - PENTAGO ==================== -->
+      <section id="view-pentago" class="view view-pentago" aria-label="Mola Zamanı Pentago" hidden>
+        <div class="pentago-rules-box">
+          <div class="pentago-rules-head">
+            <span class="pentago-badge" aria-hidden="true">♟️</span>
+            <div>
+              <h2>Mola Zamanı: Pentago!</h2>
+              <p>Antrenman arası beyin jimnastiği: Stratejini kur ve eğlen!</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="games/pentago.html" target="_blank" rel="noopener">
+              Tam Ekran ↗
+            </a>
+          </div>
+          <div class="pentago-steps" aria-label="Kısa Pentago Kuralları">
+            <div class="p-step">
+              <span class="p-step-num">1</span>
+              <span>Boş bir yuvaya <strong>taşını koy</strong></span>
+            </div>
+            <div class="p-step">
+              <span class="p-step-num">2</span>
+              <span>Bir 3×3 bloğu <strong>90° çevir</strong></span>
+            </div>
+            <div class="p-step">
+              <span class="p-step-num">3</span>
+              <span><strong>5 taşı</strong> yan yana veya çapraz diz!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pentago-frame-wrap">
+          <iframe
+            id="pentago-iframe"
+            class="pentago-iframe"
+            title="Pentago Mini Oyunu"
+            src="about:blank"
+            loading="lazy"
+          ></iframe>
+          <p class="pentago-note">
+            İpucu: Arkadaşınla veya ebeveyninle oynamak için oyun içinden <strong>“2 Kişilik”</strong>, bilgisayara karşı oynamak için <strong>“Yapay Zeka”</strong> seçebilirsin.
+          </p>
+        </div>
+      </section>
+      <!-- ==================== BÖLÜM 5: ISINMA MODU ==================== -->
+      <section id="view-warmup" class="view view-warmup" aria-label="Isınma Modu" hidden>
+        <div id="warmup-container" class="extra-stack"></div>
+      </section>
+
+      <!-- ==================== BÖLÜM 6: İKONİK OYUNCULAR ==================== -->
+      <section id="view-icons" class="view view-icons" aria-label="İkonik Oyuncular" hidden>
+        <div id="icons-container" class="extra-stack"></div>
+      </section>
+
+      <!-- ==================== BÖLÜM 7: MİLLİ TAKIM (TÜRKİYE) ==================== -->
+      <section id="view-team" class="view view-team" aria-label="Milli Takım Türkiye" hidden>
+        <div id="team-container" class="extra-stack"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modüler Veri ve Oyun Betikleri -->
+  <script src="data/content.js"></script>
+  <script src="data/extra-content.js"></script>
+  <script src="data/question-bank.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/jersey.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/spacing.js"></script>
+  <script src="js/fundamentals.js"></script>
+  <script src="js/extra-views.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
